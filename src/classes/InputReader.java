@@ -41,9 +41,14 @@ public class InputReader {
             s.nextLine(); // Vi skal jo starte fra linje 2 => springer linje 1 over
 
             while (s.hasNext()){
+                String[] line = s.nextLine().split(" ");
 
-                String object = s.next(); //Finder det objekt vi ønsker oprettet
-                String amountStr = s.next(); //Sætter antallet vi ønsker
+                String object = line[0]; //Finder det objekt vi ønsker oprettet
+                String amountStr = line[1]; //Sætter antallet vi ønsker
+                Location spawn = null;
+                if(line.length >= 3){
+                   spawn = coordinateHandler(line[2], world); //sætter spawn til at være den givne koordinat hvis givet
+                }
                 int amount = intervalHandler(amountStr); //Bruges hvis filen angiver interval
 
                 String className = "classes." + object.substring(0, 1).toUpperCase() + object.substring(1); //Opretter en "sti" til oprettelse af de ønskede objekter 
@@ -61,14 +66,17 @@ public class InputReader {
                             Wolf wolf = (Wolf) constructor.newInstance();
                             pack.addWolf(wolf);
 
-                            Location l = world.getRandomLocation(isNonBlocking); //placerer ulven tilfældigt
-                            world.setTile(l, wolf);
+                            spawn = world.getRandomLocation(isNonBlocking); //placerer ulven tilfældigt
+                            world.setTile(spawn, wolf);
                         }
-                        
+
                     } else { //Hvis object ikke er en ulv
                         for (int i = 0; i < amount; i++){ //Opretter objektet i world (på en tile) amount-gange, ift. hvor
-                        Location l = world.getRandomLocation(isNonBlocking);
-                        world.setTile(l, constructor.newInstance());
+                            if(spawn == null){ //Giver tilfældig location hvis koordinat ikke er givet i inputfilen
+                                spawn = world.getRandomLocation(isNonBlocking); 
+                            } 
+                            world.setTile(spawn, constructor.newInstance());
+                            
                         }
                     }
                     
@@ -94,6 +102,21 @@ public class InputReader {
             amount = Integer.parseInt(input); //Laver amountString om til en integer
         }
         return amount;
+    }
+
+    public Location coordinateHandler(String coordString, World world){
+        int x = Integer.parseInt(coordString.substring(1, coordString.indexOf(",")));
+        int y = Integer.parseInt(coordString.substring(coordString.indexOf(",") + 1, coordString.indexOf(")")));
+        
+        
+        Location l = new Location(x, y);
+
+        if(world.isTileEmpty(l)){
+            return l;
+        } else {
+            return world.getRandomEmptySurroundingTile(l);
+        }
+        
     }
 
     public Program getProgram(){
