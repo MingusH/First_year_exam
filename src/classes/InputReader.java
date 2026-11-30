@@ -28,7 +28,7 @@ public class InputReader {
         this.inputFile = file; //Sætter fil til den tildelte input-fil
 
         try (Scanner s = new Scanner(file)){
-            this.p = new Program(s.nextInt(), 800, 4); //Sætter feltet p (Program) til size (fra fil) med display størrelse + delay
+            this.p = new Program(s.nextInt(), 800, 300); //Sætter feltet p (Program) til size (fra fil) med display størrelse + delay
             this.world = p.getWorld(); //Sætter vores world til at hive programmet ud
         } catch (FileNotFoundException e){
             System.out.println("no such file: " + file.getName()); //Hvis der rejses en undtagelse, så printes dette
@@ -60,14 +60,21 @@ public class InputReader {
 
                     if(object.equalsIgnoreCase("wolf")){ // Opretter wolfpack hvis object er en wolf
                         WolfPack pack = new WolfPack();
+                        
 
                         for (int i = 0; i < amount; i++){ //Opretter wolf i world (på en tile) amount-gange, ift. hvor
                         
                             Wolf wolf = (Wolf) constructor.newInstance();
                             pack.addWolf(wolf);
 
-                            spawn = world.getRandomLocation(isNonBlocking); //placerer ulven tilfældigt
+                            if (spawn == null){
+                                //placerer den første ulv tilfældigt
+                                spawn = world.getRandomLocation(isNonBlocking);
+                            }
+
                             world.setTile(spawn, wolf);
+                            // placer ulv i nærheden
+                            spawn = world.getRandomEmptySurroundingTile(spawn);
                         }
 
                     } else { //Hvis object ikke er en ulv
@@ -76,7 +83,7 @@ public class InputReader {
                                 spawn = world.getRandomLocation(isNonBlocking); 
                             } 
                             world.setTile(spawn, constructor.newInstance());
-                            
+                            spawn = null;
                         }
                     }
                     

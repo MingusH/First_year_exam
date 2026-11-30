@@ -536,6 +536,10 @@ public class World {
         return null;
     }
 
+    public double getDistance(Location l1, Location l2){
+        return Math.hypot(l1.getX() - l2.getX(), l1.getY() - l2.getY());
+    }
+
     // Private methods
 
     private void validateCurrent() {

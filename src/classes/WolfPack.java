@@ -19,6 +19,10 @@ public class WolfPack {
         wolf.setPack(this); //Sætter ulvens pack
     }
 
+    public void removeWolf(Wolf wolf){
+        pack.remove(wolf);
+    }
+
     public Wolf getLeader(){
         return packLeader;
     }
