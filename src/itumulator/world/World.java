@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.Random;
+import java.util.ArrayList;
 
 /**
  * The World class provides an abstraction for our simulated worlds. A world
@@ -521,6 +522,16 @@ public class World {
                     return l;
                 }
             } 
+        }
+        return null;
+    }
+
+    public Location getRandomEmptySurroundingTile(Location l){
+        Random r = new Random();
+        Set<Location> set = getEmptySurroundingTiles(l);
+        ArrayList<Location> list = new ArrayList<>(set);
+        if (list.size() > 0){
+            return list.get(r.nextInt(list.size()));
         }
         return null;
     }
