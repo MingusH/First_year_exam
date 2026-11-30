@@ -16,7 +16,7 @@ public class Wolf extends Hunter {
     double maxDistanceFromLeader;
 
     public Wolf(){
-        super(60);
+        super(30);
         this.energyGain = 10; // Af kød
         this.energyLoss = 5;
         this.maxDistanceFromLeader = 2.5;
