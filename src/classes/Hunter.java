@@ -1,22 +1,17 @@
 package classes;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
 
 import itumulator.world.World;
 import itumulator.world.Location;
 
-//Klasse til at samle fællesmetoder for rovdyrene (ulv + bjørn)
 public class Hunter extends Animal {
 
-    int huntingRadius;
-    Set<String> food;
+    int huntingRadius; //Hvornår opdager dyret sit bytte?
 
-    public Hunter(int maxEnergy) {
+    public Hunter(int maxEnergy, int huntingRadius) {
         super(maxEnergy);
-
+        this.huntingRadius = huntingRadius;
     }
 
     //Sætter område ift. location + radius
@@ -48,6 +43,11 @@ public class Hunter extends Animal {
 
         if (nearAnimals.size() == 0) {//hvis listen er tom (ingen dyr)
             return;
+        }
+
+        //TESTER ARRAYLIST
+        for (Animal a : nearAnimals){
+            System.out.println(a);
         }
 
         Animal nearestPrey = nearAnimals.get(0); //midlertidig variabel med nuværnede tætteste lokation
