@@ -12,14 +12,18 @@ import itumulator.world.World;
 
 public class Bear extends Hunter {
     int energyGainBerry;
+    int energyGainRabbit;
+    int energyGainWolf;
     Location territory;
     double territorySize;
 
     public Bear(){
-        super(40);
+        super(60);
         this.energyGain = 10; // Af kød
         this.energyLoss = 5;
         this.energyGainBerry = 5;
+        this.energyGainRabbit = 10;
+        this.energyGainWolf = 15;
         this.territorySize = 2.5;
     }
     
@@ -44,7 +48,7 @@ public class Bear extends Hunter {
 
         if(world.isDay()){ //Hvis det er morgen eller eftermiddag, så går kaninen rundt
             isSleeping = false;
-            eatBerry(world);
+            eat(world);
             moveAround(world);
         } else if (world.isNight()){
             isSleeping = true;
@@ -78,23 +82,45 @@ public class Bear extends Hunter {
 
     }
 
-    public void eatBerry(World world) {
+    @Override 
+    public void eat(World world) {
+        super.eat(world);
+
         Set<Location> neighbours = world.getSurroundingTiles(l);
         List<Location> list = new ArrayList<>(neighbours);
 
         for(Location location : list){
-            if(world.getTile(location) instanceof Berry eatenBerry && eatenBerry.getFruitbearing()){
-                eatenBerry.getEaten(world); //Opdaterer berry bush til ikke at have bær
-                if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
-                    if(this.maxEnergy - this.energy > this.energyGainBerry){
-                        this.energy = this.energy + this.energyGainBerry;
-                    } else {
-                        this.energy = this.maxEnergy;
-                    } 
-                }
-                return;
+            
+            switch (world.getTile(location)) {
+                case Berry eatenBerry when eatenBerry.getFruitbearing():
+                    eatenBerry.getEaten(world); //Opdaterer berry bush til ikke at have bær
+                    getNutrition(energyGainBerry); //Tilføjer næring til energiniveau
+                    
+                    break;
+                
+                case Rabbit eatenRabbit:
+                    eatenRabbit.getEaten(world); //Fjerner kaninen fra verdenen
+                    getNutrition(energyGainRabbit); //Tilføjer næring til energiniveau
+
+                    break;
+
+                case Wolf eatenWolf:
+                    eatenWolf.getEaten(world); //Fjerner ulv fra verdenen
+                    getNutrition(energyGainWolf); //Tilføjer næring til energiniveau
+
+                    break;
+                case null:
+                    break;
+                    
+                default:
+                    break;
             }
+            
+        
         }
+        
+        
+
     }
 
     @Override 

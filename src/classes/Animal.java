@@ -46,7 +46,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
             return;
         }
 
-        // Opdaterer lokationen for dyret ved vært act
+        // Opdaterer lokationen for dyret ved hvert act
         try {
             l = world.getLocation(this);
             isRemoved = false;
@@ -117,6 +117,22 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         if (list.size() > 0) {
             l = list.get(random.nextInt(list.size())); // Vælger et tilfældigt tomt felt omkring kaninen
             world.move(this, l);
+        }
+    }
+
+    //Bliver spist og fjerner dyret fra verdenen
+    public void getEaten(World world){
+        die(world);
+    }
+
+    //Tilføjer
+    public void getNutrition(int addedEnergy){
+        if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
+            if(this.maxEnergy - this.energy > addedEnergy){
+                this.energy = this.energy + addedEnergy;
+            } else {
+                this.energy = this.maxEnergy;
+            } 
         }
     }
 

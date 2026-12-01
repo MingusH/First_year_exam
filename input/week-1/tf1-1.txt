@@ -1,4 +1,3 @@
 20
-rabbit 20
-burrow 5
-grass 20
+wolf 5
+wolf 4
