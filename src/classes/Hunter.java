@@ -24,7 +24,7 @@ public class Hunter extends Animal {
 
         for (int i = 0; i < world.getSize(); i++){
             for (int j = 0; j < world.getSize(); j++){
-                
+
                 loc = new Location(i, j);
 
                 if (world.getDistance(loc, point) < radius){
@@ -39,6 +39,6 @@ public class Hunter extends Animal {
         return new ArrayList<Animal>(world.getAll(Animal.class, getAreaFromPointAndRadius(world, point, radius)));
     }
 
-
+    
 
 }
