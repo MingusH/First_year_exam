@@ -1,3 +1,6 @@
-20
-wolf 5
-wolf 4
+5
+rabbit 4
+grass 5
+burrow 1
+bear 1
+berry 3

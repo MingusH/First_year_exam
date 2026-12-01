@@ -60,10 +60,10 @@ public class InputReader {
 
                     if(object.equalsIgnoreCase("wolf")){ // Opretter wolfpack hvis object er en wolf
                         WolfPack pack = new WolfPack();
-                        
+
 
                         for (int i = 0; i < amount; i++){ //Opretter wolf i world (på en tile) amount-gange, ift. hvor
-                        
+
                             Wolf wolf = (Wolf) constructor.newInstance();
                             pack.addWolf(wolf);
 
