@@ -46,7 +46,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
             return;
         }
 
-        // Opdaterer lokationen for dyret ved vært act
+        // Opdaterer lokationen for dyret ved hvert act
         try {
             l = world.getLocation(this);
             isRemoved = false;
