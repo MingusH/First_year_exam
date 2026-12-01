@@ -13,11 +13,38 @@ import java.util.Set;
 import java.awt.Color;
 
 
-public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider {
+public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider, Edible {
+
+    int nutrition;
+
+    public Grass(){
+        nutrition = 5; //Hvad får man ud af at spise græs?
+    }
 
     @Override
     public void act(World world) {
         grow(world);
+    }
+
+    /*  
+        ==================================
+            Klasse specifikke metoder      
+        ================================== 
+    */
+
+    @Override
+    public boolean canBeEaten() {
+        return true;
+    }
+
+    @Override
+    public int getNutrition() {
+        return nutrition;
+    }
+
+    @Override
+    public void getEaten(World world) {
+        world.delete(this);
     }
 
     public void grow(World world){
@@ -45,6 +72,7 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
         }
     }
 
+    //Græs displayinformation
     @Override 
     public DisplayInformation getInformation(){
         return new DisplayInformation(Color.GREEN, "grass");
