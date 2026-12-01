@@ -17,14 +17,12 @@ public class Bear extends Hunter {
     Location territory;
     double territorySize;
 
+
     public Bear(){
         super(60);
-        this.energyGain = 10; // Af kød
         this.energyLoss = 5;
-        this.energyGainBerry = 5;
-        this.energyGainRabbit = 10;
-        this.energyGainWolf = 15;
         this.territorySize = 2.5;
+        super.diet.add(Berry.class, Rabbit.class, Wolf.class, Grass.class);
     }
     
     @Override 
@@ -94,24 +92,24 @@ public class Bear extends Hunter {
             switch (world.getTile(location)) {
                 case Berry eatenBerry when eatenBerry.getFruitbearing():
                     eatenBerry.getEaten(world); //Opdaterer berry bush til ikke at have bær
-                    getNutrition(energyGainBerry); //Tilføjer næring til energiniveau
+                    gainNutrition(energyGainBerry); //Tilføjer næring til energiniveau
                     
                     break;
                 
                 case Rabbit eatenRabbit:
                     eatenRabbit.getEaten(world); //Fjerner kaninen fra verdenen
-                    getNutrition(energyGainRabbit); //Tilføjer næring til energiniveau
+                    gainNutrition(energyGainRabbit); //Tilføjer næring til energiniveau
 
                     break;
 
                 case Wolf eatenWolf:
                     eatenWolf.getEaten(world); //Fjerner ulv fra verdenen
-                    getNutrition(energyGainWolf); //Tilføjer næring til energiniveau
+                    gainNutrition(energyGainWolf); //Tilføjer næring til energiniveau
 
                     break;
                 case null:
                     break;
-                    
+
                 default:
                     break;
             }

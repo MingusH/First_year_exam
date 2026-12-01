@@ -12,7 +12,7 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.World;
 
-public abstract class Animal implements Actor, DynamicDisplayInformationProvider {
+public abstract class Animal implements Actor, DynamicDisplayInformationProvider, Edible {
     // Status for dyr
     protected Boolean isSleeping;
 
@@ -23,9 +23,11 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int energyGainGrass; //Når grass bliver spist
     protected int energyGain; // Når eat() kaldes
     protected int energyLoss; // Energi mistet ved age()
+    protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets egen class
     protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når det er i en hule.
     protected Location l; // Dyret lokation (opdateres ved act)
-
+    protected Set<Class<?>> diet extends Edible;
+    
     //Animal konstruktør
     public Animal(int maxEnergy) {
         this.age = 0; // Alle dyr har en alder på 0 ved instanstiering
@@ -79,10 +81,38 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
             Object eatenGrass = world.getNonBlocking(l);
             world.delete(eatenGrass); //Sletter græs på lokationen l fra verdenen
                 gainNutrition(energyGainGrass);
-            }
         }
+    }
 
+    //Tilføjer indtaget næring
+    public void gainNutrition(int addedEnergy){
+        if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
+            if(this.maxEnergy - this.energy > addedEnergy){
+                this.energy = this.energy + addedEnergy;
+            } else {
+                this.energy = this.maxEnergy;
+            } 
+        }
+    } 
+    
+    // === Edible methods ===
+    
+    //Bliver spist og fjerner dyret fra verdenen
+    @Override 
+    public void getEaten(World world){
+        die(world);
+    }
 
+    @Override
+    public boolean canBeEaten(){
+        return this.canBeEaten();
+    }
+
+    @Override
+    public int getNutrition(){
+        return this.nutrition;
+    }
+    
 
     //Move to - nyt felt
     public void moveTo(World world, Location to) {
@@ -113,22 +143,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         if (list.size() > 0) {
             l = list.get(random.nextInt(list.size())); // Vælger et tilfældigt tomt felt omkring kaninen
             world.move(this, l);
-        }
-    }
-
-    //Bliver spist og fjerner dyret fra verdenen
-    public void getEaten(World world){
-        die(world);
-    }
-
-    //Tilføjer
-    public void gainNutrition(int addedEnergy){
-        if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
-            if(this.maxEnergy - this.energy > addedEnergy){
-                this.energy = this.energy + addedEnergy;
-            } else {
-                this.energy = this.maxEnergy;
-            } 
         }
     }
 

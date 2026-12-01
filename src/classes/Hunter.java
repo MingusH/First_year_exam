@@ -7,7 +7,7 @@ import itumulator.world.Location;
 
 public class Hunter extends Animal {
 
-    int huntingRadius; //Hvornår opdager dyret sit bytte?
+    int huntingRadius;
 
     public Hunter(int maxEnergy, int huntingRadius) {
         super(maxEnergy);

@@ -7,10 +7,12 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
 
-public class Berry implements Actor, DynamicDisplayInformationProvider {
+public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
     Boolean fruitBearing;
     int growSpeed;
     int growthProcess;
+    int nutrition;
+    
 
     public Berry(){
         this.fruitBearing = true;
@@ -30,12 +32,19 @@ public class Berry implements Actor, DynamicDisplayInformationProvider {
         }
     }
     
+    @Override 
     public void getEaten(World world){
             this.fruitBearing = false;
     }
 
-    public boolean getFruitbearing(){
+    @Override
+    public boolean canBeEaten(){
         return this.fruitBearing;
+    }
+
+    @Override
+    public int getNutrition() {
+        return this.nutrition;
     }
     
     @Override
