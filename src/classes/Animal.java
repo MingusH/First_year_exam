@@ -25,7 +25,8 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int energy; // Aktuelle energi
     protected int maxEnergy; // Maksimal energi
     protected int energyLoss; // Energi mistet ved age()
-    protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets egen class
+    protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets
+                             // egen class
 
     protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når animal-objektet er i en hule.
     protected Set<Class<? extends Edible>> diet; // Definere hvad som et dyr kan spise
@@ -33,7 +34,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     // Animal konstruktør
     public Animal(int maxEnergy, int energyLoss, int nutrition) {
         this.age = 0; // Alle dyr har en alder på 0 ved instanstiering
-        
+
         this.isSleeping = false;
         this.isRemoved = true; // Som udgangspunkt ikke på world ved instansering - kræver lokation på map
         this.diet = new HashSet<>(); // Diet initialiseres til ny instans her for læsbarhed.
@@ -43,14 +44,13 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         this.nutrition = nutrition;
         this.energyLoss = energyLoss; // ved age()
 
-
     }
 
-        /*  
-        ==================================
-                    ACT METODE 
-        ================================== 
-    */
+    /*
+     * ==================================
+     * ACT METODE
+     * ==================================
+     */
 
     public void act(World world) {
 
@@ -72,18 +72,18 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    /*  
-        ==================================
-            FÆLLES METODER FOR ANIMALS      
-        ================================== 
-    */
+    /*
+     * ==================================
+     * FÆLLES METODER FOR ANIMALS
+     * ==================================
+     */
 
     // Age-metode, som eksekveres for hvert act-kald
     public void age() {
         age++;
         energy--;
         if (age % 20 == 0) { // pr. døgn
-            maxEnergy = maxEnergy - energyLoss; //skal måske ændres?
+            maxEnergy = maxEnergy - energyLoss; // skal måske ændres?
             energy = energy - energyLoss;
         }
     }
@@ -93,12 +93,12 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         world.delete(this);
     }
 
-    //EAT METODE for alle dyr
+    // EAT METODE for alle dyr
     public void eat(World world) {
-        Location currentLocation = world.getLocation(this);
-        Object nonBlockingObject = world.getNonBlocking(currentLocation);
-        if (nonBlockingObject instanceof Edible edible) {
-            eat(edible, world);
+        Location currentLocation = world.getLocation(this); //Finder aktuel lokation
+        Object nonBlockingObject = world.getNonBlocking(currentLocation); //Ser om der er nonblocking element på lokation
+        if (nonBlockingObject instanceof Edible edible) { //Tjekker om nonblocking implementerer edible
+            eat(edible, world); //Hvis ja, så spises den
         }
 
         for (Location tile : world.getSurroundingTiles(currentLocation)) {
@@ -158,7 +158,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         // Finder korteste vej fra lokation til ønsket lokation "to"
         double shortestDistance = world.getDistance(to, l);
 
-        
         Location closestLocation = l;
         for (Location loc : neighbours) {
             double distance = world.getDistance(to, loc);
@@ -202,7 +201,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return l;
     }
 
-    //Displayinformation - skal overrides i subklasser
+    // Displayinformation - skal overrides i subklasser
     @Override
     public DisplayInformation getInformation() {
         return new DisplayInformation(null);
