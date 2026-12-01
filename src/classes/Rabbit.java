@@ -16,6 +16,8 @@ public class Rabbit extends Animal {
         // this.maxEnergy = 30; //Maks energi for rabbit er 30
         this.energyGainGrass = 10; // Bruges ved eat-metoden
         this.energyLoss = 5; // Den energi der mistes ved age() i Animal
+        super.diet.add(Grass.class);
+        super.nutrition = 5;
     }
 
     // Act-Metode - override af Animal act

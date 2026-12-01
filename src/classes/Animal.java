@@ -26,7 +26,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets egen class
     protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når det er i en hule.
     protected Location l; // Dyret lokation (opdateres ved act)
-    protected Set<Class<?>> diet extends Edible;
+    protected Set<Class<? extends Edible>> diet; //Definere hvad som et dyr kan spise
     
     //Animal konstruktør
     public Animal(int maxEnergy) {
