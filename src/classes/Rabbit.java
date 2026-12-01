@@ -14,7 +14,7 @@ public class Rabbit extends Animal {
     public Rabbit() {
         super(30);
         // this.maxEnergy = 30; //Maks energi for rabbit er 30
-        this.energyGain = 10; // Bruges ved eat-metoden
+        this.energyGainGrass = 10; // Bruges ved eat-metoden
         this.energyLoss = 5; // Den energi der mistes ved age() i Animal
     }
 

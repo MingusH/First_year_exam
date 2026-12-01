@@ -12,12 +12,14 @@ import itumulator.world.Location;
 public class Hunter extends Animal {
 
     int huntingRadius;
+    Set<String> food;
 
     public Hunter(int maxEnergy) {
         super(maxEnergy);
 
     }
 
+    //Sætter område ift. location + radius
     public ArrayList<Location> getAreaFromPointAndRadius(World world, Location point, int radius) {
         ArrayList<Location> area = new ArrayList<>();
         Location loc;
@@ -25,10 +27,10 @@ public class Hunter extends Animal {
         for (int i = 0; i < world.getSize(); i++) {
             for (int j = 0; j < world.getSize(); j++) {
 
-                loc = new Location(i, j);
+                loc = new Location(i, j); //Sætter koordinater ud fra world størrelse
 
                 if (world.getDistance(loc, point) < radius) {
-                    area.add(loc);
+                    area.add(loc); //tilføjer den givne lokation til area
                 }
             }
         }

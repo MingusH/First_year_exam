@@ -20,6 +20,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int age; // Alder for dyr
     protected int maxEnergy; // Maksimal energi
     protected int energy; // Energi ved start
+    protected int energyGainGrass; //Når grass bliver spist
     protected int energyGain; // Når eat() kaldes
     protected int energyLoss; // Energi mistet ved age()
     protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når det er i en hule.
@@ -77,15 +78,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         if (world.getNonBlocking(l) instanceof Grass) { // Tjekker om der er grass den kan spise.
             Object eatenGrass = world.getNonBlocking(l);
             world.delete(eatenGrass); //Sletter græs på lokationen l fra verdenen
-            if (energy < maxEnergy) { // Ændrer energiniveau for at spise.
-                if (this.maxEnergy - this.energy > this.energyGain) {
-                    this.energy = this.energy + this.energyGain;
-                } else {
-                    this.energy = this.maxEnergy;
-                }
+                gainNutrition(energyGainGrass);
             }
         }
-    }
+
 
 
     //Move to - nyt felt
@@ -126,7 +122,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     //Tilføjer
-    public void getNutrition(int addedEnergy){
+    public void gainNutrition(int addedEnergy){
         if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
             if(this.maxEnergy - this.energy > addedEnergy){
                 this.energy = this.energy + addedEnergy;

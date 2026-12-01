@@ -17,9 +17,11 @@ public class Wolf extends Hunter {
 
     public Wolf() {
         super(30);
+        this.food.add("Rabbit");
         this.energyGain = 10; // Af kød
         this.energyLoss = 5;
         this.maxDistanceFromLeader = 2.5;
+        this.huntingRadius = 10;
     }
 
     @Override
@@ -30,9 +32,13 @@ public class Wolf extends Hunter {
         if (energy <= 0 || isRemoved)
             return;
 
+        System.out.println("WOLF ACT");
+
         if (world.isDay()) {
-            moveAround(world);
-            hunt(world);
+            //moveAround(world);
+            super.hunt(world);
+            eat(world);
+            System.out.println("WOLF HUNT");
             isSleeping = false;
         } else if (world.isNight()) {
             isSleeping = true;
@@ -49,7 +55,17 @@ public class Wolf extends Hunter {
     // OVERRIDE - Sørge for, at ulven bevæger sig i forhold til flokken:
     @Override 
     public void eat(World world) {
+        Set<Location> surrondingTiles = world.getSurroundingTiles(l);
         
+        for (Location tile : surrondingTiles)
+            if (world.getTile(tile) instanceof Rabbit) { // Tjekker om der er en rabbit
+                world.delete(world.getTile(tile)); //Sletter rabbit
+
+                System.out.println("SLETTET RABBIT");
+                
+                gainNutrition(energyGain);
+
+            }
     }
 
 
