@@ -93,10 +93,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
         ArrayList<Location> neighbours = new ArrayList<>(world.getEmptySurroundingTiles(l)); // Finder tomme pladser omkring nuverende lokation
 
-        double shortestDistance = Math.hypot(to.getX() - l.getX(), to.getY() - l.getY()); //Finder den lige afstand fra dyrest lokaltion (l) til målet (to)
+        double shortestDistance = world.getDistance(to, l); //Finder den lige afstand fra dyrest lokaltion (l) til målet (to)
         Location closestLocation = l;
         for (Location loc : neighbours) {
-            double distance = Math.hypot(to.getX() - loc.getX(), to.getY() - loc.getY());
+            double distance = world.getDistance(to, loc);
             if (distance < shortestDistance) {
                 shortestDistance = distance;
                 closestLocation = loc;
@@ -132,6 +132,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     public int getMaxEnergy() {
         return maxEnergy;
+    }
+
+    public Location getLocation(){
+        return l;
     }
 
     @Override
