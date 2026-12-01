@@ -12,7 +12,6 @@ import itumulator.world.Location;
 public class Hunter extends Animal {
 
     int huntingRadius;
-    Set<String> food;
 
     public Hunter(int maxEnergy) {
         super(maxEnergy);
