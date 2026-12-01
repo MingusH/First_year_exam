@@ -66,8 +66,6 @@ public class Hunter extends Animal {
         }
 
         moveTo(world, nearestPrey.getLocation());
-
-
     }
 
 }
