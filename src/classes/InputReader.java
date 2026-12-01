@@ -137,6 +137,4 @@ public class InputReader {
     public File getFile(){
         return inputFile;
     }
-
-
 }

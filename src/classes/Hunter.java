@@ -22,13 +22,8 @@ public class Hunter extends Animal {
         ArrayList<Location> area = new ArrayList<>();
         Location loc;
 
-<<<<<<< HEAD
-        for (int i = 0; i < world.getSize(); i++){
-            for (int j = 0; j < world.getSize(); j++){
-=======
         for (int i = 0; i < world.getSize(); i++) {
             for (int j = 0; j < world.getSize(); j++) {
->>>>>>> 1a4aabd89a0c3a6db4222cddc6ae98debe42ff63
 
                 loc = new Location(i, j);
 
@@ -44,9 +39,6 @@ public class Hunter extends Animal {
         return new ArrayList<Animal>(world.getAll(Animal.class, getAreaFromPointAndRadius(world, point, radius)));
     }
 
-<<<<<<< HEAD
-    
-=======
     public void hunt(World world) {
 
         //Finder dyr omkring (ud fra radius)
@@ -72,9 +64,6 @@ public class Hunter extends Animal {
         }
 
         moveTo(world, nearestPrey.getLocation());
-
-
     }
->>>>>>> 1a4aabd89a0c3a6db4222cddc6ae98debe42ff63
 
 }

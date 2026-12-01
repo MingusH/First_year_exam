@@ -54,7 +54,7 @@ public class Rabbit extends Animal {
     @Override //Overrider superklassen die() - rabbit skal fjernes fra burrow
     public void die(World world) {
         if (burrow != null) {
-            burrow.remove(this);
+            burrow.removeAnimal(this);
         }
         super.die(world);
     }
@@ -74,7 +74,7 @@ public class Rabbit extends Animal {
         for (Location tile : list) {
             if (world.getTile(tile) instanceof Burrow b && !b.isFull()) { //Hvis der er en borrow (som ikke er fyldt) på de omkringliggende pladser, så tilføjer vi rabbit (current object) til den burrow
                 burrow = b;
-                b.addRabbit(this);
+                b.addAnimal(this);
                 break; //bryder løkken
             }
         }
