@@ -2,6 +2,8 @@ package classes;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashMap;
+
 import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
@@ -12,8 +14,7 @@ public class Rabbit extends Animal {
 
     // KONSTRUKTØR FOR RABBIT
     public Rabbit() {
-        super(30);
-        // this.maxEnergy = 30; //Maks energi for rabbit er 30
+        super(30); // this.maxEnergy = 30; //Maks energi for rabbit er 30
         this.energyGainGrass = 10; // Bruges ved eat-metoden
         this.energyLoss = 5; // Den energi der mistes ved age() i Animal
         super.diet.add(Grass.class);
