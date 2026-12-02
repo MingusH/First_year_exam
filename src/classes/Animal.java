@@ -43,7 +43,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         this.energy = maxEnergy; // Sætter automatisk energy på baggrund af maxEnergy
         this.nutrition = nutrition;
         this.energyLoss = energyLoss; // ved age()
-
     }
 
     /*
