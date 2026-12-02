@@ -4,13 +4,15 @@ import itumulator.world.Location;
 import itumulator.simulator.Actor;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.Random;
 
 import itumulator.executable.DisplayInformation;
-import itumulator.executable.DynamicDisplayInformationProvider;
+
 import itumulator.world.World;
+import itumulator.executable.DynamicDisplayInformationProvider;
 
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider, Edible {
     // Status for dyr
@@ -18,26 +20,37 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     // Atributter for dyr
     protected int age; // Alder for dyr
-    protected int maxEnergy; // Maksimal energi
-    protected int energy; // Energi ved start
-    protected int energyGainGrass; //Når grass bliver spist
-    protected int energyGain; // Når eat() kaldes
-    protected int energyLoss; // Energi mistet ved age()
-    protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets egen class
-    protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når det er i en hule.
     protected Location l; // Dyret lokation (opdateres ved act)
-    protected Set<Class<? extends Edible>> diet; //Definere hvad som et dyr kan spise
-    
-    //Animal konstruktør
-    public Animal(int maxEnergy) {
+
+    protected int energy; // Aktuelle energi
+    protected int maxEnergy; // Maksimal energi
+    protected int energyLoss; // Energi mistet ved age()
+    protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets
+                             // egen class
+
+    protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når animal-objektet er i en hule.
+    protected Set<Class<? extends Edible>> diet; // Definere hvad som et dyr kan spise
+
+    // Animal konstruktør
+    public Animal(int maxEnergy, int energyLoss, int nutrition) {
         this.age = 0; // Alle dyr har en alder på 0 ved instanstiering
+
         this.isSleeping = false;
-        this.isRemoved = true;
+        this.isRemoved = true; // Som udgangspunkt ikke på world ved instansering - kræver lokation på map
+        this.diet = new HashSet<>(); // Diet initialiseres til ny instans her for læsbarhed.
+
         this.maxEnergy = maxEnergy;
         this.energy = maxEnergy; // Sætter automatisk energy på baggrund af maxEnergy
+        this.nutrition = nutrition;
+        this.energyLoss = energyLoss; // ved age()
     }
 
-    // FÆLLES ACT METODE, SOM SKAL KALDES MED SUPER.ACT()
+    /*
+     * ==================================
+     * ACT METODE
+     * ==================================
+     */
+
     public void act(World world) {
 
         // Kalder age for hvert act
@@ -58,14 +71,18 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // FÆLLES METODER FOR ANIMALS
+    /*
+     * ==================================
+     * FÆLLES METODER FOR ANIMALS
+     * ==================================
+     */
 
     // Age-metode, som eksekveres for hvert act-kald
     public void age() {
         age++;
         energy--;
-        if (age % 20 == 0) {
-            maxEnergy = maxEnergy - energyLoss;
+        if (age % 20 == 0) { // pr. døgn
+            maxEnergy = maxEnergy - energyLoss; // skal måske ændres?
             energy = energy - energyLoss;
         }
     }
@@ -75,54 +92,89 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         world.delete(this);
     }
 
-    //Eat funktion - GRASS
+    // EAT METODE for alle dyr
     public void eat(World world) {
-        if (world.getNonBlocking(l) instanceof Grass) { // Tjekker om der er grass den kan spise.
-            Object eatenGrass = world.getNonBlocking(l);
-            world.delete(eatenGrass); //Sletter græs på lokationen l fra verdenen
-                gainNutrition(energyGainGrass);
+        Location currentLocation = world.getLocation(this); //Finder aktuel lokation
+        Object nonBlockingObject = world.getNonBlocking(currentLocation); //Ser om der er nonblocking element på lokation
+        if (nonBlockingObject instanceof Edible edible) { //Tjekker om nonblocking implementerer edible
+            eat(edible, world); //Hvis ja, så spises den
+        }
+
+        for (Location tile : world.getSurroundingTiles(currentLocation)) {
+            Object blockingObject = world.getTile(tile);
+            if (blockingObject instanceof Edible edible) {
+                eat(edible, world);
+            }
         }
 
         
         
     }
 
-    //Tilføjer indtaget næring
-    public void gainNutrition(int addedEnergy){
-        if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
-            if(this.maxEnergy - this.energy > addedEnergy){
+    private void eat(Edible food, World world) {
+        
+        if (!isInDiet(food) || !food.canBeEaten()) {
+            return;
+        }
+
+        int nutritionValue = food.getNutrition();
+        food.getEaten(world);
+        gainNutrition(nutritionValue);
+    }
+
+    protected boolean isInDiet(Edible food){
+        // Midlertidig sandhedsværdi for hvorvidt vores food er i diet (for vores dyr)
+            boolean inDiet = false;
+            //gennemløber diet
+            for (Class<? extends Edible> type : diet) {
+                //Tjekker om den aktuelle food er i diet
+                if (type.isInstance(food)) {
+                    inDiet = true;
+                    break;
+                }
+            }
+
+            return inDiet; //returnerer værdien
+    }
+
+    // Tilføjer indtaget næring
+    public void gainNutrition(int addedEnergy) {
+        if (energy < maxEnergy) { // Ændrer energiniveau for at spise.
+            if (this.maxEnergy - this.energy > addedEnergy) {
                 this.energy = this.energy + addedEnergy;
             } else {
                 this.energy = this.maxEnergy;
-            } 
+            }
         }
-    } 
-    
+    }
+
     // === Edible methods ===
-    
-    //Bliver spist og fjerner dyret fra verdenen
-    @Override 
-    public void getEaten(World world){
+
+    // Bliver spist og fjerner dyret fra verdenen
+    @Override
+    public void getEaten(World world) {
         die(world);
     }
 
     @Override
-    public boolean canBeEaten(){
-        return this.canBeEaten();
+    public boolean canBeEaten() {
+        return true;
     }
 
     @Override
-    public int getNutrition(){
+    public int getNutrition() {
         return this.nutrition;
     }
-    
 
-    //Move to - nyt felt
+    // Gør det muligt for dyr at rykke til specifikt felt
     public void moveTo(World world, Location to) {
 
-        ArrayList<Location> neighbours = new ArrayList<>(world.getEmptySurroundingTiles(l)); // Finder tomme pladser omkring nuverende lokation
+        // Finder tiles
+        ArrayList<Location> neighbours = new ArrayList<>(world.getEmptySurroundingTiles(l));
 
-        double shortestDistance = world.getDistance(to, l); //Finder den lige afstand fra dyrest lokaltion (l) til målet (to)
+        // Finder korteste vej fra lokation til ønsket lokation "to"
+        double shortestDistance = world.getDistance(to, l);
+
         Location closestLocation = l;
         for (Location loc : neighbours) {
             double distance = world.getDistance(to, loc);
@@ -137,7 +189,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    //Ryk til en tilfældig tom plads omkring nuværend elokation
+    // Ryk til en tilfældig tom plads omkring nuværend elokation
     public void moveAround(World world) {
         Set<Location> neighbours = world.getEmptySurroundingTiles();
         List<Location> list = new ArrayList<>(neighbours);
@@ -149,8 +201,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-
-    //retunér nuværende alder
+    // Getters for animals:
     public int getAge() {
         return age;
     }
@@ -163,10 +214,11 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return maxEnergy;
     }
 
-    public Location getLocation(){
+    public Location getLocation() {
         return l;
     }
 
+    // Displayinformation - skal overrides i subklasser
     @Override
     public DisplayInformation getInformation() {
         return new DisplayInformation(null);

@@ -6,5 +6,4 @@ public interface Edible {
     boolean canBeEaten();
     int getNutrition();
     void getEaten(World world);
-   
 }

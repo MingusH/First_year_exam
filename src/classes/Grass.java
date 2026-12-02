@@ -14,12 +14,11 @@ import java.awt.Color;
 
 
 public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider, Edible {
-    protected  Boolean canBeEaten;
-    protected  int nutrition;
+
+    protected int nutrition;
 
     public Grass(){
-        this.canBeEaten = true;
-        this.nutrition = 5;
+        nutrition = 5; //Hvad får man ud af at spise græs?
     }
 
     @Override
@@ -27,10 +26,15 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
         grow(world);
     }
 
+    /*  
+        ==================================
+            Klasse specifikke metoder      
+        ================================== 
+    */
+
     @Override
-    public void getEaten(World world) {
-        world.delete(this);
-        
+    public boolean canBeEaten() {
+        return true;
     }
 
     @Override
@@ -38,8 +42,9 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
         return nutrition;
     }
 
-    public boolean canBeEaten() {
-        return canBeEaten;
+    @Override
+    public void getEaten(World world) {
+        world.delete(this);
     }
 
     public void grow(World world){
@@ -67,6 +72,7 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
         }
     }
 
+    //Græs displayinformation
     @Override 
     public DisplayInformation getInformation(){
         return new DisplayInformation(Color.GREEN, "grass");
