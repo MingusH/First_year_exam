@@ -52,22 +52,11 @@ public class Hunter extends Animal {
         // Gennemløb af area for edibles
         for (Edible food : findNearEdibles(world, l, huntingRadius)) {
 
-            // Midlertidig sandhedsværdi for hvorvidt vores food er i diet (for vores dyr)
-            boolean inDiet = false;
-            //gennemløber diet
-            for (Class<? extends Edible> type : diet) {
-                //Tjekker om den aktuelle food er i diet
-                if (type.isInstance(food)) {
-                    inDiet = true;
-                    break;
-                }
-            }
-
             // Tjekker også lige:
             // - at huntern selv ikke indgår i listen
             // - At inDiet er sandt
             // - At den kan spises (ud fra klassernes opsætning)
-            if (food != this && inDiet && food.canBeEaten()) {
+            if (food != this && isInDiet(food) && food.canBeEaten()) {
                 nearEdibles.add(food);
             }
         }

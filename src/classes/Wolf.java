@@ -15,6 +15,7 @@ public class Wolf extends Hunter {
     Location leaderLocation;
     double maxDistanceFromLeader;
 
+    // --- KONSTRUKTØR ---
     public Wolf() {
         super(30, 10);
         this.energyGain = 10; // Af kød
@@ -22,6 +23,7 @@ public class Wolf extends Hunter {
         this.maxDistanceFromLeader = 2.5;
     }
 
+    // --- ACT ---
     @Override
     public void act(World world) {
         super.act(world);

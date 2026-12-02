@@ -109,14 +109,29 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     private void eat(Edible food, World world) {
-        boolean isInDiet = diet.stream().anyMatch(foodType -> foodType.isInstance(food));
-        if (!isInDiet || !food.canBeEaten()) {
+        
+        if (!isInDiet(food) || !food.canBeEaten()) {
             return;
         }
 
         int nutritionValue = food.getNutrition();
         food.getEaten(world);
         gainNutrition(nutritionValue);
+    }
+
+    protected boolean isInDiet(Edible food){
+        // Midlertidig sandhedsværdi for hvorvidt vores food er i diet (for vores dyr)
+            boolean inDiet = false;
+            //gennemløber diet
+            for (Class<? extends Edible> type : diet) {
+                //Tjekker om den aktuelle food er i diet
+                if (type.isInstance(food)) {
+                    inDiet = true;
+                    break;
+                }
+            }
+
+            return inDiet;
     }
 
     // Tilføjer indtaget næring
