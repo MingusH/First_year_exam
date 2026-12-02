@@ -25,6 +25,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int energyLoss; // Energi mistet ved age()
     protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når det er i en hule.
     protected Location l; // Dyret lokation (opdateres ved act)
+    protected Boolean isAdult;
 
     //Animal konstruktør
     public Animal(int maxEnergy) {
@@ -65,6 +66,9 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         if (age % 20 == 0) {
             maxEnergy = maxEnergy - energyLoss;
             energy = energy - energyLoss;
+        }
+        if (age > 20){
+            isAdult = true;
         }
     }
 
@@ -148,6 +152,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     public Location getLocation(){
         return l;
+    }
+
+    public Boolean isAdult(){
+        return age > 20;
     }
 
     @Override

@@ -21,6 +21,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     protected int maxSize;
     protected int timeEmpty;
     protected Class<animalType> animalClass;
+    protected Boolean hasBred;
 
     public Nest(int maxSize, Class<animalType> animalClass) {
         this.animals = new ArrayList<animalType>();
@@ -28,11 +29,23 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         this.maxSize = maxSize;
         this.timeEmpty = 0;
         this.animalClass = animalClass;
+        this.hasBred = false;
+    }
+
+    @Override
+    public void act(World world) {
+        int t = world.getCurrentTime();
+        if (t > 7) checkForAnimal(world);   // wolves go inside at night
+        if (t == 15) breedAnimal();        // breed once per night
+        if (t == 0) {                       // morning: let them out
+            ArrayList<Location> points = getReleasePoints(world);
+            releaseAnimals(world, points);
+        }
     }
 
     void checkForAnimal(World world) {
         Set<Location> set = world.getSurroundingTiles(world.getLocation(this));
-        Object onTop = world.getTile(world.getLocation(this));
+        Object onTop = world.getTile(getLocation(world));
         if (animalClass.isInstance(onTop) && animals.contains(onTop)) {
             animalType animal = animalClass.cast(onTop);
             currentAnimals.add(animal);
@@ -47,6 +60,12 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
                 world.remove(animal);
             }
         }
+    }
+
+    public ArrayList<Location> getReleasePoints(World world){
+            ArrayList<Location> points = new ArrayList<>();
+            points.add(getLocation(world));
+            return points;
     }
 
     void releaseAnimals(World world, ArrayList<Location> pointsOfRelease) {
@@ -67,7 +86,31 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
             }
         }
 
+        hasBred = false;
         currentAnimals.clear();
+    }
+
+    public ArrayList<animalType> getBreedingPool(){
+        return currentAnimals;
+    }
+
+    public void breedAnimal(){
+        if (hasBred) return;
+
+        int adults = 0;
+        for (animalType a: getBreedingPool()){
+            if (a.isAdult()){
+                adults++;
+            }
+        }
+
+
+        for (int i = 0; i < adults / 2 && !isFull(); i++) {
+            animalType baby = createAnimal();
+            addAnimal(baby);          // baby belongs to this nest
+            currentAnimals.add(baby); // baby is inside, released in the morning
+        }
+        hasBred = true;
     }
 
     public void addAnimal(animalType animal){
@@ -90,6 +133,12 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     public ArrayList<animalType> getCurrentAnimals() {
         return currentAnimals;
     }
+
+    Location getLocation(World world) {
+        return world.getLocation(this);
+    }
+
+    protected abstract animalType createAnimal();
 
     public DisplayInformation getInformation() {
     switch (animalClass.getSimpleName()) {

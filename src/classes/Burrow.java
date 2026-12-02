@@ -17,37 +17,16 @@ import java.awt.Color;
 public class Burrow extends Nest<Rabbit> {
     
     private ArrayList<Burrow> tunnel;
-    private Boolean rabbitBirthed;
 
     public Burrow() {
-        super(4, Rabbit.class);
+        super(5, Rabbit.class);
         this.tunnel = new ArrayList<>();
         tunnel.add(this);
-        this.rabbitBirthed = false;
     }
 
     @Override
     public void act(World world) {
-        if (world.getCurrentTime() > 7) {
-            checkForAnimal(world);
-        }
-
-        if (world.getCurrentTime() == 0) {
-            releaseRabbits(world);
-            for (Burrow burrow: tunnel){
-                burrow.setBirthed(false);
-            } 
-        }
-
-        if (world.getCurrentTime() == 15 && !rabbitBirthed) {
-            for (int i = 0; i < breedRabbits(); i++) {
-                birthRabbit();
-            }
-            for (Burrow burrow : tunnel) {
-                burrow.setBirthed(true);
-            }
-        }
-
+        super.act(world);
         if (isCurrentlyFull() && world.getCurrentTime() == 19) {
             digBurrow(world);
         }
@@ -68,43 +47,36 @@ public class Burrow extends Nest<Rabbit> {
         }
     }
 
-    int breedRabbits() {
-        int count = 0;
-        for (Burrow burrow : tunnel) {
-            for (Rabbit rabbit : burrow.getCurrentAnimals()) {
-                if (rabbit.getAge() >= 20) {
-                    count++;
-                }
-            }
-        }
-        return count / 2;
+    public void connectTunnel(ArrayList<Burrow> tunnel) {
+        this.tunnel = tunnel;
     }
 
-    void birthRabbit() {
-        currentAnimals.add(new Rabbit());
+    public ArrayList<Burrow> getTunnel(){
+        return tunnel;
     }
 
-
-    void releaseRabbits(World world){
+    @Override 
+    public ArrayList<Location> getReleasePoints(World world){
         ArrayList<Location> points = new ArrayList<>();
 
         for (Burrow burrow: tunnel){
             points.add(world.getLocation(burrow));
         }
 
-        super.releaseAnimals(world, points);
+        return points;
     }
 
-    Location getLocation(World world) {
-        return world.getLocation(this);
+    @Override
+    public ArrayList<Rabbit> getBreedingPool() {
+        ArrayList<Rabbit> pool = new ArrayList<>();
+        for (Burrow b : tunnel) {
+            pool.addAll(b.getCurrentAnimals());
+        }
+        return pool;
     }
 
-    public void connectTunnel(ArrayList<Burrow> tunnel) {
-        this.tunnel = tunnel;
+    @Override
+    protected Rabbit createAnimal() {
+        return new Rabbit();
     }
-
-    public void setBirthed(Boolean bool) {
-        this.rabbitBirthed = bool;
-    }
-
 }
