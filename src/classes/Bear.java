@@ -22,7 +22,7 @@ public class Bear extends Hunter {
         super(60);
         this.energyLoss = 5;
         this.territorySize = 2.5;
-        super.diet.add(Berry.class, Rabbit.class, Wolf.class, Grass.class);
+        super.diet.addAll(Set.of(Berry.class, Rabbit.class, Wolf.class));
     }
     
     @Override 
@@ -90,7 +90,7 @@ public class Bear extends Hunter {
         for(Location location : list){
             
             switch (world.getTile(location)) {
-                case Berry eatenBerry when eatenBerry.getFruitbearing():
+                case Berry eatenBerry when eatenBerry.canBeEaten():
                     eatenBerry.getEaten(world); //Opdaterer berry bush til ikke at have bær
                     gainNutrition(energyGainBerry); //Tilføjer næring til energiniveau
                     

@@ -82,6 +82,9 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
             world.delete(eatenGrass); //Sletter græs på lokationen l fra verdenen
                 gainNutrition(energyGainGrass);
         }
+
+        
+        
     }
 
     //Tilføjer indtaget næring

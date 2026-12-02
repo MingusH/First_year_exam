@@ -13,11 +13,33 @@ import java.util.Set;
 import java.awt.Color;
 
 
-public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider {
+public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider, Edible {
+    protected  Boolean canBeEaten;
+    protected  int nutrition;
+
+    public Grass(){
+        this.canBeEaten = true;
+        this.nutrition = 5;
+    }
 
     @Override
     public void act(World world) {
         grow(world);
+    }
+
+    @Override
+    public void getEaten(World world) {
+        world.delete(this);
+        
+    }
+
+    @Override
+    public int getNutrition() {
+        return nutrition;
+    }
+
+    public boolean canBeEaten() {
+        return canBeEaten;
     }
 
     public void grow(World world){
