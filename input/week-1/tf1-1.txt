@@ -1,4 +1,4 @@
-10
+5
 rabbit 1
 wolf 1
 grass 5
