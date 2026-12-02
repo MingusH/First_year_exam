@@ -131,7 +131,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
                 }
             }
 
-            return inDiet;
+            return inDiet; //returnerer værdien
     }
 
     // Tilføjer indtaget næring
