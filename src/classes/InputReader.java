@@ -15,42 +15,77 @@ import java.util.Scanner;
 
 
 public class InputReader {
-    private File inputFile;
+
+    //FELTER
+    private File inputFile; // Vores input fil (Fra tema-ugen)
     private Program p;
     private World world;
 
 
+    //KONSTRUKTØR
     public InputReader(File file) {
-        this.inputFile = file;
+        this.inputFile = file; //Sætter fil til den tildelte input-fil
 
         try (Scanner s = new Scanner(file)){
-            this.p = new Program(s.nextInt(), 800, 1000);
-            this.world = p.getWorld();
+            this.p = new Program(s.nextInt(), 800, 600); //Sætter feltet p (Program) til size (fra fil) med display størrelse + delay
+            this.world = p.getWorld(); //Sætter vores world til at hive programmet ud
         } catch (FileNotFoundException e){
-            System.out.println("no such file: " + file.getName());
+            System.out.println("no such file: " + file.getName()); //Hvis der rejses en undtagelse, så printes dette
         }
     }
 
-    public void build(){    
-        try (Scanner s = new Scanner(inputFile)){
-            s.nextLine();
+    //BUILD-KLASSE
+    public void build(){  //Bygger vores verden ud fra filens oplysninger
+        try (Scanner s = new Scanner(inputFile)){ 
+            s.nextLine(); // Vi skal jo starte fra linje 2 => springer linje 1 over
 
             while (s.hasNext()){
+                String[] line = s.nextLine().split(" ");
 
-                String object = s.next();
-                String amountStr = s.next();
-                int amount = intervalHandler(amountStr);
+                String object = line[0]; //Finder det objekt vi ønsker oprettet
+                String amountStr = line[1]; //Sætter antallet vi ønsker
+                Location spawn = null;
+                if(line.length >= 3){
+                   spawn = coordinateHandler(line[2], world); //sætter spawn til at være den givne koordinat hvis givet
+                }
+                int amount = intervalHandler(amountStr); //Bruges hvis filen angiver interval
 
-                String className = "classes." + object.substring(0, 1).toUpperCase() + object.substring(1);
+                String className = "classes." + object.substring(0, 1).toUpperCase() + object.substring(1); //Opretter en "sti" til oprettelse af de ønskede objekter 
 
                 try {
-                    Class myClass = Class.forName(className);
-                    Constructor constructor = myClass.getConstructor();
-                    boolean isNonBlocking = NonBlocking.class.isAssignableFrom(myClass);
-                    for (int i = 0; i < amount; i++){
-                        Location l = randomLocation(isNonBlocking);
-                        world.setTile(l, constructor.newInstance());
+                    Class myClass = Class.forName(className); // finder klassen ud fra navnet (className)
+                    Constructor constructor = myClass.getConstructor(); //Erklærer og initialiserer "constructor" til den offentlige konstruktør for myClass
+                    boolean isNonBlocking = NonBlocking.class.isAssignableFrom(myClass); //Tjekker om klassen implementerer nonblocking
+
+                    if(object.equalsIgnoreCase("wolf")){ // Opretter wolfpack hvis object er en wolf
+                        WolfPack pack = new WolfPack();
+
+
+                        for (int i = 0; i < amount; i++){ //Opretter wolf i world (på en tile) amount-gange, ift. hvor
+
+                            Wolf wolf = (Wolf) constructor.newInstance();
+                            pack.addWolf(wolf);
+
+                            if (spawn == null){
+                                //placerer den første ulv tilfældigt
+                                spawn = world.getRandomLocation(isNonBlocking);
+                            }
+
+                            world.setTile(spawn, wolf);
+                            // placer ulv i nærheden
+                            spawn = world.getRandomEmptySurroundingTile(spawn);
+                        }
+
+                    } else { //Hvis object ikke er en ulv
+                        for (int i = 0; i < amount; i++){ //Opretter objektet i world (på en tile) amount-gange, ift. hvor
+                            if(spawn == null){ //Giver tilfældig location hvis koordinat ikke er givet i inputfilen
+                                spawn = world.getRandomLocation(isNonBlocking); 
+                            } 
+                            world.setTile(spawn, constructor.newInstance());
+                            spawn = null;
+                        }
                     }
+                    
                 } catch (Exception e) {
                     System.out.println(e.getMessage());
                 }
@@ -59,44 +94,6 @@ public class InputReader {
         } catch (FileNotFoundException e){
             System.out.println("File not found " + inputFile.getName());
         }
-
-        setDisplayInformations();
-    }
-
-    public Location randomLocation(Boolean isNonBlocking){
-        Random r = new Random();
-        int size = p.getSize();
-        int x =  r.nextInt(size);
-        int y = r.nextInt(size);
-
-        Location l = new Location(x, y);
-
-        if (isNonBlocking){
-            while(world.containsNonBlocking(l)){
-                x = r.nextInt(size); //finder tilfældig x værdi
-                y = r.nextInt(size); //finder tilfældig y værdi
-            
-                l = new Location(x,y);
-            } 
-        } else {
-            while(!world.isTileEmpty(l)){
-                x = r.nextInt(size); //finder tilfældig x værdi
-                y = r.nextInt(size); //finder tilfældig y værdi
-            
-                l = new Location(x,y);
-            } 
-        }
-        return l;
-    }
-
-    private void setDisplayInformations(){
-        DisplayInformation gdi = new DisplayInformation(Color.GREEN, "grass");
-        DisplayInformation rdi = new DisplayInformation(Color.WHITE, "rabbit-small");
-        DisplayInformation bdi = new DisplayInformation(Color.BLACK, "hole-small");
-
-        p.setDisplayInformation(Grass.class, gdi);
-        p.setDisplayInformation(Rabbit.class, rdi);
-        p.setDisplayInformation(Burrow.class, bdi);
     }
 
     public int intervalHandler(String input){
@@ -111,6 +108,21 @@ public class InputReader {
             amount = Integer.parseInt(input); //Laver amountString om til en integer
         }
         return amount;
+    }
+
+    public Location coordinateHandler(String coordString, World world){
+        int x = Integer.parseInt(coordString.substring(1, coordString.indexOf(",")));
+        int y = Integer.parseInt(coordString.substring(coordString.indexOf(",") + 1, coordString.indexOf(")")));
+        
+        
+        Location l = new Location(x, y);
+
+        if(world.isTileEmpty(l)){
+            return l;
+        } else {
+            return world.getRandomEmptySurroundingTile(l);
+        }
+        
     }
 
     public Program getProgram(){

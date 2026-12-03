@@ -6,6 +6,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+import java.util.Random;
+import java.util.ArrayList;
 
 /**
  * The World class provides an abstraction for our simulated worlds. A world
@@ -491,6 +493,51 @@ public class World {
             if(o != null && type.isInstance(o)) objects.add((T)o);
         }
         return objects;
+    }
+
+    public Location getRandomLocation(boolean isNonBlocking){ //Bruges til at oprette objektet på en tile, som er ledig (givet om den er NonBlocking eller ej)
+        Random r = new Random();
+        int x =  r.nextInt(size);
+        int y = r.nextInt(size);
+
+        Location l = new Location(x, y);
+
+        if (isNonBlocking){
+            for (int i = 0; i < 1000; i++){
+                x = r.nextInt(size); //finder tilfældig x værdi
+                y = r.nextInt(size); //finder tilfældig y værdi
+            
+                l = new Location(x,y);
+                if (!containsNonBlocking(l)){
+                    return l;
+                }
+            } 
+        } else {
+            for (int i = 0; i < 1000; i++){
+                x = r.nextInt(size); //finder tilfældig x værdi
+                y = r.nextInt(size); //finder tilfældig y værdi
+            
+                l = new Location(x,y);
+                if (isTileEmpty(l)){
+                    return l;
+                }
+            } 
+        }
+        return null;
+    }
+
+    public Location getRandomEmptySurroundingTile(Location l){
+        Random r = new Random();
+        Set<Location> set = getEmptySurroundingTiles(l);
+        ArrayList<Location> list = new ArrayList<>(set);
+        if (list.size() > 0){
+            return list.get(r.nextInt(list.size()));
+        }
+        return null;
+    }
+
+    public double getDistance(Location l1, Location l2){
+        return Math.hypot(l1.getX() - l2.getX(), l1.getY() - l2.getY());
     }
 
     // Private methods

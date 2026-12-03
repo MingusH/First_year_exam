@@ -1,151 +1,107 @@
 package classes;
 
+import java.awt.Color;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.Set;
 
-import itumulator.simulator.Actor;
+import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
 
-public class Rabbit implements Actor {
-    Burrow burrow;
-    Location l;
+public class Rabbit extends Animal {
 
-    //Age & Energy systems
-    int age; //Alder i steps
-    int maxEnergy;
-    int energy;
-    int energyGained; //Mængde af energy modtaget af at spise
-    
+    private Burrow burrow; // Den hule som kaninen er tilknyttet
 
-    public Rabbit(){
-        this.age = 0;
-        this.maxEnergy = 30;
-        this.energy = 30;
-        this.energyGained = 10;
+    // KONSTRUKTØR
+    public Rabbit() {
+        super(30, 5, 5);
+        diet.add(Grass.class);
     }
-    
-    @Override 
+
+    /*
+     * ==================================
+     * ACT METODE
+     * ==================================
+     */
+
+    @Override
     public void act(World world) {
-        age();
+        // Kalder animal act() og tjekker fælles ting
+        super.act(world);
 
-        if(energy <= 0){
-            die(world);
+        // Stopper act hvis dyret er fjernet eller dødt
+        if (energy <= 0 || isRemoved)
             return;
-        }
-        
-        try{
-            l = world.getLocation(this);
-        }catch(IllegalArgumentException e){
-            return;
-        }
-        
 
-        if(world.getCurrentTime() >= 0 && world.getCurrentTime() <= 7){ //Hvis det er morgen eller eftermiddag, så går kaninen rundt
-            eat(world);
+        if (world.getCurrentTime() >= 0 && world.getCurrentTime() <= 7) { // Hvis "dag" så eksekvér følgende:
+            isSleeping = false; // Sover ikke
             occupyBurrow(world);
-            move(world);
-
-        } else if (world.getCurrentTime() > 7 && world.getCurrentTime() < 12){
+            moveAround(world);
+            eat(world); // Kalder superklassens eat
+        } else if (world.getCurrentTime() > 7 && world.getCurrentTime() < 12) {
             eat(world);
-
-            if(this.burrow != null){
-                moveToBurrow(world, burrow.getLocation(world));
+            if (this.burrow != null) {
+                moveTo(world, burrow.getLocation(world));
+            } else { // continues to move around and eat after 7 even if no burrow
+                eat(world);
+                occupyBurrow(world);
+                moveAround(world);
             }
         }
 
-            
-        if(world.isNight()){ // Tjekker om det er nat
-            //Kaninen skal sove
+        if (world.getCurrentTime() >= 12) { // Tjekker om det er nat
+            isSleeping = true;
         }
     }
 
-    public void age(){ //Age & energy system
-        this.age++;
-        this.energy--;
-        if(age % 20 == 0){//Hver femte dag
-            this.maxEnergy = this.maxEnergy - 5;
-        } 
-    }
+    /*
+     * ==================================
+     * SPECIFIKKE METODER FOR RABBIT
+     * ==================================
+     */
 
+    @Override // Overrider superklassen die() - rabbit skal fjernes fra burrow
     public void die(World world) {
-        world.delete(this);
+        if (burrow != null) {
+            burrow.removeAnimal(this);
+        }
+        super.die(world);
     }
 
-    public void eat(World world) {
-        if(world.getNonBlocking(l) instanceof Grass){ //Tjekker om der er grass den kan spise.
-            Object eatenGrass = world.getNonBlocking(l);
-            world.delete(eatenGrass);
-            System.out.println(maxEnergy);
-            System.out.println(energy);
-            if(energy < maxEnergy){ //Ændrer energiniveau for at spise.
-                if(this.maxEnergy - this.energy > this.energyGained){
-                    this.energy = this.energy + this.energyGained;
-                } else {
-                    this.energy = this.maxEnergy;
-                } 
-            }
-        }
-    }
-
-
-    public void moveToBurrow(World world, Location burrowLocation){
-        Location l = world.getLocation(this);
-        System.out.println(burrowLocation);
-        if(l.equals(burrowLocation)){ //hvis kaninen allerede står på sit hul.
-            //Call enter burrow method
-            return;
-        }
-
-        //Bevægelse mod sit hul
-        ArrayList<Location> neighbours = new ArrayList<>(world.getEmptySurroundingTiles(l));
-
-        double shortestDistance = Math.hypot(burrowLocation.getX() - l.getX(), burrowLocation.getY() - l.getY());
-        Location closestLocation = l;
-        for(Location loc : neighbours){
-            double distance = Math.hypot(burrowLocation.getX() - loc.getX(), burrowLocation.getY() - loc.getY());
-            if(distance < shortestDistance){
-                shortestDistance = distance;
-                closestLocation = loc;
-            }
-        }
-        if(!closestLocation.equals(l)){
-            world.move(this,closestLocation);
-        }
-    }
-    
-
-    public void move(World world) {
-        Set<Location> neighbours = world.getEmptySurroundingTiles();
-        List<Location> list = new ArrayList<>(neighbours);
-        Random random = new Random();
-
-        if(list.size()>0){
-            l = list.get(random.nextInt(list.size())); // Vælger et tilfældigt tomt felt omkring kaninen
-            world.move(this,l);
-        }
-    }
-
+    // Retunerer Burrow
 
     public Burrow getBurrow(World world) {
         return burrow;
     }
 
-    
+    // Tager en plads i en burrow - hvis rabbit endnu ikke har en plads i en
     public void occupyBurrow(World world) {
         if (this.burrow != null) {
-            return; 
+            return;
         }
 
         ArrayList<Location> list = new ArrayList<>(world.getEmptySurroundingTiles(world.getLocation(this)));
-        for(Location tile : list){
-            if(world.getTile(tile) instanceof Burrow b){
+        for (Location tile : list) {
+            if (world.getTile(tile) instanceof Burrow b && !b.isFull()) { // Tilføjer hvis ikke fyldt
+
                 burrow = b;
-                b.addRabbit(this);
-                break;
+                b.addAnimal(this);
+                break; // bryder løkken
             }
         }
+    }
+
+    // Ændring af displayinformation
+    @Override
+    public DisplayInformation getInformation() {
+        String imageKey = "rabbit";
+        if (age <= 20) {
+            imageKey = imageKey + "-small";
+        }
+        if (isSleeping) {
+            imageKey = imageKey + "-sleeping";
+        }
+        // add fungi when it comes
+
+        return new DisplayInformation(Color.WHITE, imageKey);
     }
 }

@@ -2,6 +2,8 @@ package classes;
 
 import java.util.ArrayList;
 
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.NonBlocking;
 import itumulator.world.World;
@@ -9,60 +11,72 @@ import java.util.ArrayList;
 import itumulator.world.Location;
 import java.util.Set;
 import java.util.Random;
+import java.awt.Button;
+import java.awt.Color;
 
-public class Burrow implements NonBlocking, Actor{
-    ArrayList<Rabbit> rabbits;
-    ArrayList<Rabbit> currentRabbits;
-    int maxSize;
-    int timeEmpty;
+public class Burrow extends Nest<Rabbit> {
+    
+    private ArrayList<Burrow> tunnel;
 
-    public Burrow(){
-        this.rabbits = new ArrayList<>();
-        this.currentRabbits = new ArrayList<>();
-        this.maxSize = 4;
-        this.timeEmpty = 0;
+    public Burrow() {
+        super(5, Rabbit.class);
+        this.tunnel = new ArrayList<>();
+        tunnel.add(this);
     }
 
-
-    @Override     
-    public void act(World world){
-        if (world.getCurrentTime() > 7){
-            checkForRabbits(world);
-        }
-
-        if (world.getCurrentTime() == 0){
-            releaseRabbits(world);
+    @Override
+    public void act(World world) {
+        super.act(world);
+        if (isCurrentlyFull() && world.getCurrentTime() == 19) {
+            digBurrow(world);
         }
     }
 
-    void checkForRabbits(World world){
-        Set<Location> set = world.getSurroundingTiles(world.getLocation(this));
-        for (Location tile: set){
-            if (world.getTile(tile) instanceof Rabbit r){
-                if (rabbits.contains(r)){
-                    currentRabbits.add(r);
-                    world.remove(r);
-                }
-            }
+    
+
+    void digBurrow(World world) {
+        Location l = world.getRandomLocation(true);
+        if (l == null){
+            return;
+        }
+
+        world.setTile(l, new Burrow());
+        if (world.getNonBlocking(l) instanceof Burrow b) {
+            tunnel.add(b);
+            b.connectTunnel(tunnel);
         }
     }
 
-    void releaseRabbits(World world){
-        Random r = new Random();
-        ArrayList<Location> lst = new ArrayList<>(world.getEmptySurroundingTiles(world.getLocation(this)));
-        for (Rabbit rabbit: currentRabbits){
-            world.setTile(lst.get(r.nextInt(lst.size())), rabbit);
-        }
-        currentRabbits.clear();
+    public void connectTunnel(ArrayList<Burrow> tunnel) {
+        this.tunnel = tunnel;
     }
 
-    Location getLocation(World world){
-        return world.getLocation(this);
+    public ArrayList<Burrow> getTunnel(){
+        return tunnel;
     }
 
-    public void addRabbit(Rabbit rabbit){
-        if (rabbits.size() < maxSize){
-            rabbits.add(rabbit);
+    @Override 
+    public ArrayList<Location> getReleasePoints(World world){
+        ArrayList<Location> points = new ArrayList<>();
+
+        for (Burrow burrow: tunnel){
+            points.add(world.getLocation(burrow));
         }
+
+        return points;
+    }
+
+    @Override
+    public ArrayList<Rabbit> getBreedingPool() {
+        ArrayList<Rabbit> pool = new ArrayList<>();
+        for (Burrow b : tunnel) {
+            pool.addAll(b.getCurrentAnimals());
+        }
+        return pool;
+    }
+
+    @Override
+    protected Rabbit createAnimal() {
+        return new Rabbit();
     }
 }
