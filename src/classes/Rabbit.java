@@ -47,8 +47,10 @@ public class Rabbit implements Actor {
             eat(world);
             occupyBurrow(world);
             move(world);
+
         } else if (world.getCurrentTime() > 7 && world.getCurrentTime() < 12){
             eat(world);
+
             if(this.burrow != null){
                 moveToBurrow(world, burrow.getLocation(world));
             }
@@ -126,10 +128,12 @@ public class Rabbit implements Actor {
         }
     }
 
+
     public Burrow getBurrow(World world) {
         return burrow;
     }
 
+    
     public void occupyBurrow(World world) {
         if (this.burrow != null) {
             return; 

@@ -12,7 +12,6 @@ import java.io.FileNotFoundException;
 import java.lang.reflect.Constructor;
 import java.util.Random;
 import java.util.Scanner;
-import classes.Rabbit;
 
 
 public class InputReader {
