@@ -9,9 +9,7 @@ import itumulator.simulator.Actor;
 import itumulator.world.NonBlocking;
 import itumulator.world.World;
 import itumulator.world.Location;
-import java.util.Set;
 import java.util.Random;
-import java.awt.Button;
 import java.awt.Color;
 
 
@@ -113,6 +111,12 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         hasBred = true;
     }
 
+    public Nest<animalType> createNest(World world, Location point){
+        Nest<animalType> nest = newNest();
+        world.setTile(point, nest);
+        return nest;
+    }
+
     public void addAnimal(animalType animal){
         if (animals.size() < maxSize)
             animals.add(animal); 
@@ -139,6 +143,8 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     }
 
     protected abstract animalType createAnimal();
+
+    protected abstract Nest<animalType> newNest();
 
     public DisplayInformation getInformation() {
     switch (animalClass.getSimpleName()) {

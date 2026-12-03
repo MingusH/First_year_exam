@@ -28,7 +28,8 @@ public class Burrow extends Nest<Rabbit> {
     public void act(World world) {
         super.act(world);
         if (isCurrentlyFull() && world.getCurrentTime() == 19) {
-            digBurrow(world);
+            Nest<Rabbit> nest = createNest(world, world.getRandomLocation(true));
+            if (nest instanceof Burrow b) b.connectTunnel(this.tunnel);
         }
     }
 
@@ -73,6 +74,11 @@ public class Burrow extends Nest<Rabbit> {
             pool.addAll(b.getCurrentAnimals());
         }
         return pool;
+    }
+
+    @Override 
+    protected Burrow newNest(){
+        return new Burrow();
     }
 
     @Override

@@ -18,12 +18,16 @@ public class WolfNest extends Nest<Wolf> {
     
     public WolfNest(){
         super(6, Wolf.class);
-
     }
 
     @Override 
     public void act(World world){
+        super.act(world);
+    }
 
+    @Override 
+    protected WolfNest newNest(){
+        return new WolfNest();
     }
 
     @Override 
