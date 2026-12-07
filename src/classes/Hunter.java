@@ -8,10 +8,12 @@ import itumulator.world.Location;
 public class Hunter extends Animal {
 
     int huntingRadius; // Sigteafstand til prey
+    boolean isHunting;
 
     public Hunter(int maxEnergy, int energyLoss, int nutrition, int huntingRadius) {
         super(maxEnergy, energyLoss, nutrition);
         this.huntingRadius = huntingRadius; // Sætter huntingradius fra subklasse
+        this.isHunting = false;
     }
 
     /*
@@ -46,8 +48,11 @@ public class Hunter extends Animal {
     // === HUNT METODE ===
     public void hunt(World world) {
 
+        isHunting = true;
+
         // Min midlertidige liste for edibles i nærheden.
         ArrayList<Edible> nearEdibles = new ArrayList<>();
+
 
         // Gennemløb af area for edibles
         for (Edible food : findNearEdibles(world, l, huntingRadius)) {
@@ -62,6 +67,8 @@ public class Hunter extends Animal {
         }
 
         if (nearEdibles.size() == 0) {// hvis listen er tom (ingen dyr)
+            isHunting = false;
+            
             return;
         }
 

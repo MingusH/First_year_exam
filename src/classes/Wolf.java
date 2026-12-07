@@ -17,7 +17,7 @@ public class Wolf extends Hunter {
 
     // --- KONSTRUKTØR ---
     public Wolf() {
-        super(30, 10, 10, 15);
+        super(100, 10, 10, 3);
         this.maxDistanceFromLeader = 2.5;
         this.diet.add(Rabbit.class); //Tilføjer rabbit til diet
     }
@@ -32,14 +32,13 @@ public class Wolf extends Hunter {
             return;
 
         if (world.isDay()) {
-
-            //
-            if (!(findNearEdibles(world, l, huntingRadius) == null))
-
             super.hunt(world);
             eat(world);
-            moveAround(world);
+            
+            if (isHunting == false) moveAround(world);
+
             isSleeping = false;
+
         } else if (world.isNight()) {
             isSleeping = true;
         }
