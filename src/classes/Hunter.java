@@ -80,7 +80,6 @@ public class Hunter extends Animal {
                 shortestDistance = world.getDistance(world.getLocation(edible), l);
                 nearestEdible = edible;
             }
-
         }
 
         moveTo(world, world.getLocation(nearestEdible));
