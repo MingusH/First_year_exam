@@ -23,6 +23,7 @@ public class WolfNest extends Nest<Wolf> {
     @Override 
     public void act(World world){
         super.act(world);
+
     }
 
     @Override 
@@ -32,6 +33,8 @@ public class WolfNest extends Nest<Wolf> {
 
     @Override 
     protected Wolf createAnimal(){
-        return new Wolf();
+        Wolf baby = new Wolf();
+        currentAnimals.get(0).pack.addWolf(baby);
+        return baby;
     }
 }

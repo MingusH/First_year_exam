@@ -1,6 +1,7 @@
 package classes;
 
 import itumulator.world.Location;
+import itumulator.world.NonBlocking;
 import itumulator.simulator.Actor;
 
 import java.util.ArrayList;
@@ -105,9 +106,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
 
         for (Location tile : world.getSurroundingTiles(currentLocation)) {
-            Object blockingObject = world.getTile(tile);
-            if (blockingObject instanceof Edible edible) {
+            Object object = world.getTile(tile);
+            if (object instanceof Edible edible && !(object instanceof NonBlocking)) {
                 eat(edible, world);
+                break;
             }
         }
 

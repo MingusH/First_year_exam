@@ -72,11 +72,6 @@ public class Hunter extends Animal {
             return;
         }
 
-        // TESTER ARRAYLIST
-        for (Edible e : nearEdibles) {
-            System.out.println(e);
-        }
-
         Edible nearestEdible = nearEdibles.get(0); // midlertidig variabel med nuværnede tætteste lokation
 
         double shortestDistance = world.getDistance(world.getLocation(nearestEdible), l);

@@ -1,6 +1,7 @@
 package classes;
 
 import java.util.ArrayList;
+import java.util.Random;
 
 import itumulator.world.World;
 import itumulator.world.Location;
@@ -10,7 +11,7 @@ public class Burrow extends Nest<Rabbit> {
     private ArrayList<Burrow> tunnel;
 
     public Burrow() {
-        super(5, Rabbit.class);
+        super(20, Rabbit.class);
         this.tunnel = new ArrayList<>();
         tunnel.add(this);
     }
@@ -18,13 +19,28 @@ public class Burrow extends Nest<Rabbit> {
     @Override
     public void act(World world) {
         super.act(world);
-        if (isCurrentlyFull() && world.getCurrentTime() == 19) {
-            Nest<Rabbit> nest = createNest(world, world.getRandomLocation(true));
-            if (nest instanceof Burrow b) b.connectTunnel(this.tunnel);
+        // dig a new burrow when it's getting crowded (5 below max capacity)
+        if (currentAnimals.size() >= maxSize - 5 && world.getCurrentTime() == 19) {
+            Location randomLocation = world.getRandomLocation(true);
+            if (randomLocation != null){
+                Nest<Rabbit> nest = createNest(world, randomLocation);
+                if (nest instanceof Burrow b) {
+                    tunnel.add(b); b.connectTunnel(this.tunnel);
+                }
+            }
         }
     }
 
-    
+    @Override
+    public void createAnimals(int adults) {
+        if (adults < 2) return;
+        int amount = new Random().nextInt(5) + 4;
+        for (int i = 0; i < amount && !isFull(); i++){
+            Rabbit baby = createAnimal();
+            addAnimal(baby);
+            currentAnimals.add(baby);
+        }
+    }
 
     void digBurrow(World world) {
         Location l = world.getRandomLocation(true);

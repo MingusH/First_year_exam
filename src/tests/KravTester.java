@@ -241,8 +241,9 @@ public class KravTester {
 
         burrow.act(world);
 
-        // One adult pair produces one baby during the breeding tick.
-        assertEquals(3, burrow.getCurrentAnimals().size());
+        // One adult pair produces 4-8 babies during the breeding tick (2 parents + 4-8 babies).
+        int size = burrow.getCurrentAnimals().size();
+        assertTrue(size >= 6 && size <= 10, "Expected 6-10 rabbits in burrow, got " + size);
     }
 
 

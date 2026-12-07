@@ -26,23 +26,39 @@ public class Wolf extends Hunter {
     @Override
     public void act(World world) {
         super.act(world);
+        int t = world.getCurrentTime();
 
         // Stopper act hvis dyret er fjernet eller dødt
-        if (energy <= 0 || isRemoved)
-            return;
+        if (energy <= 0 || isRemoved) return;
 
-        if (world.isDay()) {
+        if (t <= 10) {
             super.hunt(world);
             eat(world);
             
-            if (isHunting == false) moveAround(world);
+            if (isHunting == false && t <= 7) moveAround(world);
 
             isSleeping = false;
-
-        } else if (world.isNight()) {
-            isSleeping = true;
+        }
+        
+        if (t > 7 && t < 12) {
+            // Kun lederen graver, og kun hvis flokken ikke allerede har en hule
+            if (pack.getNest() == null && pack.getLeader() == this) createNewNest(world);
+            if (isHunting == false && pack.getNest() != null) moveTo(world, world.getLocation(pack.getNest()));
         }
 
+        if (t >= 12) isSleeping = true; 
+    }
+
+    public void createNewNest(World world){
+        WolfNest nest = new WolfNest();
+        leaderLocation = world.getLocation(pack.getLeader());
+        Object nonBlocking = world.getNonBlocking(leaderLocation);
+        if (nonBlocking != null) world.delete(nonBlocking);
+        world.setTile(leaderLocation, nest);
+        for (Wolf wolf: pack.getPack()){
+            nest.addAnimal(wolf);
+        }
+        pack.setNest(nest);
     }
 
     @Override
@@ -53,6 +69,9 @@ public class Wolf extends Hunter {
         }
 
         // Hvis denne ulv ikke er packLeader
+        if (pack.getLeader().isRemoved == true) return;
+        
+        
         leaderLocation = world.getLocation(pack.getLeader());
 
         if(world.getDistance(l, leaderLocation) >= this.maxDistanceFromLeader){
@@ -86,6 +105,7 @@ public class Wolf extends Hunter {
 
     @Override
     public void die(World world) {
+        if (pack.getNest() != null) pack.getNest().removeAnimal(this);
         this.pack.removeWolf(this);
         super.die(world);
     }

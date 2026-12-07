@@ -6,6 +6,7 @@ import java.util.ArrayList;
 public class WolfPack {
     Wolf packLeader;
     ArrayList<Wolf> pack;
+    WolfNest nest;
 
     public WolfPack(){
         pack = new ArrayList<>();
@@ -24,10 +25,18 @@ public class WolfPack {
     }
 
     public Wolf getLeader(){
-        return packLeader;
+        return pack.get(0);
     }
 
     public ArrayList<Wolf> getPack(){
         return pack;
+    }
+
+    public void setNest(WolfNest nest){
+        this.nest = nest;
+    }
+
+    public WolfNest getNest(){
+        return nest;
     }
 }

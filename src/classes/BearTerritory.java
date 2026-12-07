@@ -5,7 +5,7 @@ import itumulator.world.World;
 public class BearTerritory extends Nest<Bear>{
 
     public BearTerritory(){
-        super(2, Bear.class);
+        super(3, Bear.class);
     }
 
     @Override
