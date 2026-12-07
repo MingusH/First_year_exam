@@ -1,5 +1,6 @@
 package tests;
 
+import classes.Burrow;
 import classes.Grass;
 import classes.InputReader;
 import classes.Rabbit;
@@ -9,13 +10,13 @@ import java.io.File;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import org.junit.jupiter.api.Test;
 
+import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class KravTester {
 
-    // Krav: Græs kan plantes når input-filerne beskriver det, og placeringen er tilfældig.
+    // Krav K1-1a.: Græs kan plantes når input-filerne beskriver det, og placeringen er tilfældig.
     @Test
     void grassIsPlantedFromInputFileAtRandomLocations() {
         // Fast antal græs (t1-1a: "grass 3", t1-1b: "grass 1")
@@ -44,7 +45,7 @@ public class KravTester {
         assertTrue(placementsSeen.size() > 1, "Græsset bør placeres tilfældigt");
     }
 
-    // Krav: Græs kan sprede sig til nabofelterne.
+    // Krav K1-1b: Græs kan sprede sig til nabofelterne.
     @Test
     void grassCanSpread() {
         World world = new World(5);
@@ -69,7 +70,7 @@ public class KravTester {
         }
     }
 
-    // Krav: Dyr kan stå på græs, uden at der sker noget med græsset.
+    // Krav k1-1c: Dyr kan stå på græs, uden at der sker noget med græsset.
     @Test
     void animalCanStandOnGrassWithoutAffectingIt() {
         World world = new World(3);
@@ -98,7 +99,7 @@ public class KravTester {
         assertEquals(away, world.getLocation(rabbit));
     }
 
-    // Krav: Kaniner kan placeres når input-filerne beskriver det, og placeringen er tilfældig.
+    // Krav K1-2a: Kaniner kan placeres når input-filerne beskriver det, og placeringen er tilfældig.
     @Test
     void rabbitsArePlacedFromInputFileAtRandomLocations() {
         // Fast antal kaniner (t1-2a: "rabbit 1", t1-2b: "rabbit 2", t1-2fg: "rabbit 4")
@@ -128,7 +129,7 @@ public class KravTester {
         assertTrue(placementsSeen.size() > 1, "Kaninerne bør placeres tilfældigt");
     }
 
-    // Krav: Kaniner kan dø.
+    // Krav k1-2b: Kaniner kan dø.
     @Test
     void rabbitCanDie() {
         // Kaninen fjernes fra verden når den dør
@@ -154,7 +155,7 @@ public class KravTester {
         assertTrue(acts > 1, "Kaninen døde med det samme i stedet for at sulte langsomt");
     }
 
-    // Krav: Kaniner kan spise græs, og lever længere når de gør.
+    // Krav K1-2c: Kaniner kan spise græs, og lever længere når de gør.
     @Test
     void rabbitCanEatGrassAndLivesLonger() {
         // Kaninen spiser græsset den står på
@@ -175,7 +176,7 @@ public class KravTester {
                 "Kaninen med græs (" + withGrass + " acts) levede ikke længere end uden (" + withoutGrass + " acts)");
     }
 
-    // Krav: Kaninens alder bestemmer hvor meget energi den har.
+    // Krav k1-2d: Kaninens alder bestemmer hvor meget energi den har.
     @Test
     void rabbitAgeDeterminesEnergy() {
         World world = new World(5);
@@ -206,7 +207,46 @@ public class KravTester {
         assertTrue(rabbit.getMaxEnergy() < startMaxEnergy, "En gammel kanin har ikke mindre max-energi end en ung");
     }
 
-    // Hjælpemetoder
+
+    // Krav K1-2e: Kaniner kan reproducere
+
+    @Test
+    void rabbitCanReproduce() {
+        World world = new World(5);
+        Burrow burrow = new Burrow();
+        Rabbit rabbit1 = new Rabbit();
+        Rabbit rabbit2 = new Rabbit();
+
+        // Make both rabbits adults.
+        for (int i = 0; i < 21; i++) {
+            rabbit1.age();
+            rabbit2.age();
+        }
+
+        assertTrue(rabbit1.isAdult());
+        assertTrue(rabbit2.isAdult());
+
+        world.setTile(new Location(2, 2), burrow);
+        world.setTile(new Location(2, 1), rabbit1);
+        world.setTile(new Location(1, 2), rabbit2);
+
+        rabbit1.occupyBurrow(world);
+        rabbit2.occupyBurrow(world);
+
+        // Sætter tiden, så breeding.metode kaldes
+        world.setNight();
+        for (int i = 0; i < 5; i++) {
+            world.step();
+        }
+
+        burrow.act(world);
+
+        // One adult pair produces one baby during the breeding tick.
+        assertEquals(3, burrow.getCurrentAnimals().size());
+    }
+
+
+    // === Hjælpemetoder ===
 
     // Tæller hvor mange acts en kanin overlever. Med feedGrass lægges der græs under kaninen før hver act.
     private int actsUntilDeath(boolean feedGrass) {

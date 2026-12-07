@@ -2,17 +2,8 @@ package classes;
 
 import java.util.ArrayList;
 
-import itumulator.executable.DisplayInformation;
-import itumulator.executable.DynamicDisplayInformationProvider;
-import itumulator.simulator.Actor;
-import itumulator.world.NonBlocking;
 import itumulator.world.World;
-import java.util.ArrayList;
 import itumulator.world.Location;
-import java.util.Set;
-import java.util.Random;
-import java.awt.Button;
-import java.awt.Color;
 
 public class Burrow extends Nest<Rabbit> {
     
