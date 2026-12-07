@@ -16,13 +16,14 @@ public class Bear extends Hunter {
     int energyGainWolf;
     Location territory;
     double territorySize;
+    boolean inTheMood;
 
 
     public Bear(){
-        super(60);
-        this.energyLoss = 5;
-        this.territorySize = 2.5;
+        super(60,  10, 10, 15);
         super.diet.addAll(Set.of(Berry.class, Rabbit.class, Wolf.class));
+        this.inTheMood = false;
+        territorySize = 15;
     }
     
     @Override 
@@ -33,6 +34,8 @@ public class Bear extends Hunter {
             die(world);
             return;
         }
+
+        inTheMoodCounter();
 
         try{
             l = world.getLocation(this);
@@ -47,14 +50,20 @@ public class Bear extends Hunter {
         if(world.isDay()){ //Hvis det er morgen eller eftermiddag, så går kaninen rundt
             isSleeping = false;
             eat(world);
-            moveAround(world);
+
+            if(inTheMood){
+                lookForMate(world);
+            } else {
+                moveAround(world);
+            }
+            
         } else if (world.isNight()){
             isSleeping = true;
         }
         
         
     }
-
+    
     @Override
     public void moveAround(World world) {
         Set<Location> neighbours = world.getEmptySurroundingTiles();
@@ -135,4 +144,53 @@ public class Bear extends Hunter {
 
         return new DisplayInformation(Color.WHITE, imageKey);
     }
+
+    public boolean getMood(){
+        return this.inTheMood;
+    }
+
+    public void inTheMoodCounter(){ //Opdater bjørnens inTheMood variabel
+        if(this.age > 40 && !inTheMood && this.energy > 30){
+            inTheMood = true;
+            System.out.println(1);
+        }
+    }
+    
+    public void lookForMate(World world){
+        List<Bear> allBears = new ArrayList<>(world.getAll(Bear.class, getAreaFromPointAndRadius(world, l, world.getSize()))); //Opretter en ArrayList med alle bjørne
+        
+        double nearestMateDistance = Double.MAX_VALUE;
+        Bear nearestMate = null;
+        for(Bear currentMate : allBears){
+            if(currentMate.getMood() && nearestMateDistance > world.getDistance(currentMate.getLocation(),l)){ //Finder den nærmeste bjørn som også er in the mood
+                nearestMateDistance = world.getDistance(currentMate.getLocation(),l);
+                nearestMate = currentMate;
+            }
+        }
+        
+        if(nearestMate != null){ //Går mod den nærmeste bjørn
+            moveTo(world, nearestMate.getLocation());
+        }
+        
+        tryToMate(world, nearestMate);
+        System.out.println(2);
+
+    }
+
+    public void tryToMate(World world, Bear nearestMate){
+        Set<Location> neighbours = world.getSurroundingTiles();
+        List<Location> list = new ArrayList<>(neighbours);
+
+        if(list.contains(nearestMate.getLocation())){ //Tjekker om nearestMate er på surroundingTiles
+            Set<Location> freeNeighbours = world.getSurroundingTiles();
+            List<Location> freeList = new ArrayList<>(freeNeighbours);
+
+            Random random = new Random();
+
+            Bear bear = new Bear(); //Placerer en ny bjørn tilfældigt omkring denne bjørn
+            world.setTile(freeList.get(random.nextInt(freeList.size())), bear);
+            
+        }
+    }
+
 }
