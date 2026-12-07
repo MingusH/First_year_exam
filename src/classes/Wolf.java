@@ -17,8 +17,9 @@ public class Wolf extends Hunter {
 
     // --- KONSTRUKTØR ---
     public Wolf() {
-        super(30, 10, 10, 15);
+        super(100, 10, 10, 3);
         this.maxDistanceFromLeader = 2.5;
+        this.diet.add(Rabbit.class); //Tilføjer rabbit til diet
     }
 
     // --- ACT ---
@@ -33,16 +34,13 @@ public class Wolf extends Hunter {
         if (world.isDay()) {
             super.hunt(world);
             eat(world);
-            moveAround(world);
+            
+            if (isHunting == false) moveAround(world);
+
             isSleeping = false;
+
         } else if (world.isNight()) {
             isSleeping = true;
-        }
-
-        try {
-            l = world.getLocation(this);
-        } catch (IllegalArgumentException e) {
-            return;
         }
 
     }
@@ -56,11 +54,11 @@ public class Wolf extends Hunter {
 
         // Hvis denne ulv ikke er packLeader
         leaderLocation = world.getLocation(pack.getLeader());
-        if (Math.hypot(l.getX() - leaderLocation.getX(),
-                l.getY() - leaderLocation.getY()) >= this.maxDistanceFromLeader) { // Hvis den er for langt væk fra pack leader
-            moveTo(world, leaderLocation);
 
+        if(world.getDistance(l, leaderLocation) >= this.maxDistanceFromLeader){
+            moveTo(world, leaderLocation);
         } else { // hvis den er inden for godkendt radius
+            
             Set<Location> neighbours = world.getEmptySurroundingTiles();
             List<Location> list = new ArrayList<>(neighbours);
 
@@ -70,9 +68,9 @@ public class Wolf extends Hunter {
 
             List<Location> inTerritory = new ArrayList<>();
 
+            //Hvis lokationen er i indenfor leaderdistance, så tilføjes den til vores liste
             for (Location location : list) {
-                if (Math.hypot(location.getX() - leaderLocation.getX(),
-                        location.getY() - leaderLocation.getY()) <= this.maxDistanceFromLeader) { // Tjekker om locationen er for langt væk fra territory
+                if (world.getDistance(location, leaderLocation) <= this.maxDistanceFromLeader) {
                     inTerritory.add(location);
                 }
             }
