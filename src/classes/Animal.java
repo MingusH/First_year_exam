@@ -94,7 +94,15 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     // Die-metode, som sletter dyr fra verden
     public void die(World world) {
+        try {
+            l = world.getLocation(this);
+            isRemoved = false;
+        } catch (IllegalArgumentException e) {
+            isRemoved = true;
+        }
+        
         world.delete(this);
+        if (!isRemoved) world.setTile(l, new Carcass(nutrition));
     }
 
     // EAT METODE for alle dyr
