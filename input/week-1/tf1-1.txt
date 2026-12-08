@@ -1,5 +1,8 @@
-5
-rabbit 3
-bear 4
-grass 20
-Carcass 3
+20
+wolf 3
+wolf 3
+wolf 3
+burrow 8
+rabbit 40
+grass 80
+
