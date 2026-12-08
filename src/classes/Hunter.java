@@ -1,6 +1,8 @@
 package classes;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 import itumulator.world.World;
 import itumulator.world.Location;
@@ -9,11 +11,13 @@ public class Hunter extends Animal {
 
     int huntingRadius; // Sigteafstand til prey
     boolean isHunting;
+    protected Set<Class<? extends Animal>> threats; // Definere hvad der er en threat
 
     public Hunter(int maxEnergy, int energyLoss, int nutrition, int huntingRadius) {
         super(maxEnergy, energyLoss, nutrition);
         this.huntingRadius = huntingRadius; // Sætter huntingradius fra subklasse
         this.isHunting = false;
+        this.threats = new HashSet<>();
     }
 
     /*
@@ -53,7 +57,6 @@ public class Hunter extends Animal {
         // Min midlertidige liste for edibles i nærheden.
         ArrayList<Edible> nearEdibles = new ArrayList<>();
 
-
         // Gennemløb af area for edibles
         for (Edible food : findNearEdibles(world, l, huntingRadius)) {
 
@@ -68,7 +71,7 @@ public class Hunter extends Animal {
 
         if (nearEdibles.size() == 0) {// hvis listen er tom (ingen dyr)
             isHunting = false;
-            
+
             return;
         }
 
@@ -85,6 +88,60 @@ public class Hunter extends Animal {
         }
 
         moveTo(world, world.getLocation(nearestEdible));
+    }
+
+    /*
+     * ==================================
+     * Fight - Metode
+     * ==================================
+     */
+
+    //Tjekker om argumentet (animal) er en threat
+    protected Boolean isThreat(Animal animal){
+        for (Class<? extends Animal> type : threats){
+            if (type.isInstance(animal)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Fight metode - retunerer boolean om hvorvidt hunter døde
+    public boolean fight(World world) {
+        //
+        for (Location location : world.getSurroundingTiles(l)) {
+            Object tile = world.getTile(location);
+
+            //Bruger ovenstående isThreat til at vurdere ud fra set
+            if (!(tile instanceof Animal opponent) || !isThreat(opponent)) {
+                continue; // hvis objektet på den givne tile ikke er et animal eller en threat, så går vi videre til næste lokation.
+            }
+
+            //Midlertidige variabler for energi
+            int myEnergyBefore = energy;
+            int opponentEnergyBefore = opponent.getEnergy();
+
+            //Trækker energi niveauer fra hinanden:
+            energy = energy - opponentEnergyBefore;
+            opponent.energy = opponent.energy - myEnergyBefore;
+
+            //Tjekker energi for begge
+            if (energy <= 0) {
+                die(world);
+                if (opponent.energy <= 0) opponent.die(world);
+                return true;
+            }
+            if (opponent.energy <= 0) {
+                opponent.die(world);
+                return false;
+            }
+
+            //Returnerer false, så den ikke fortsætter efter endt kamp
+            return false;
+        }
+
+        //Givet at der ikke er nogen at kæmpe imod
+        return false;
     }
 
 }

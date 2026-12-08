@@ -20,6 +20,7 @@ public class Wolf extends Hunter {
         super(100, 10, 10, 3);
         this.maxDistanceFromLeader = 2.5;
         this.diet.add(Rabbit.class); //Tilføjer rabbit til diet
+        this.threats.add(Wolf.class);
     }
 
     // --- ACT ---
@@ -32,12 +33,15 @@ public class Wolf extends Hunter {
         if (energy <= 0 || isRemoved) return;
 
         if (t <= 10) {
+            
+            isSleeping = false;
             super.hunt(world);
             eat(world);
+            super.fight(world);
+            if(super.fight(world)) return;
             
             if (isHunting == false && t <= 7) moveAround(world);
 
-            isSleeping = false;
         }
         
         if (t > 7 && t < 12) {
