@@ -1,5 +1,6 @@
 15
 rabbit 30
-burrow 4
-wolf 4
+burrow 5
+bear 4
 grass 20
+Carcass 3

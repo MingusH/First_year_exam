@@ -54,7 +54,12 @@ public class InputReader {
 
                 try {
                     Class myClass = Class.forName(className); // finder klassen ud fra navnet (className)
-                    Constructor constructor = myClass.getConstructor(); //Erklærer og initialiserer "constructor" til den offentlige konstruktør for myClass
+                    Constructor constructor; //Erklærer "constructor" til den offentlige konstruktør for myClass
+                    if (object.equalsIgnoreCase("carcass")){
+                        constructor = myClass.getConstructor(int.class); //Carcass har en konstruktør der tager size (int)
+                    } else {
+                        constructor = myClass.getConstructor(); //Alle andre klasser har en tom konstruktør
+                    }
                     boolean isNonBlocking = NonBlocking.class.isAssignableFrom(myClass); //Tjekker om klassen implementerer nonblocking
 
                     if(object.equalsIgnoreCase("wolf")){ // Opretter wolfpack hvis object er en wolf
@@ -74,6 +79,14 @@ public class InputReader {
                             world.setTile(spawn, wolf);
                             // placer ulv i nærheden
                             spawn = world.getRandomEmptySurroundingTile(spawn);
+                        }
+                    } else if (object.equalsIgnoreCase("Carcass")){
+                        for (int i = 0; i < amount; i++){ //Opretter objektet i world (på en tile) amount-gange, ift. hvor
+                            if(spawn == null){ //Giver tilfældig location hvis koordinat ikke er givet i inputfilen
+                                spawn = world.getRandomLocation(isNonBlocking); 
+                            } 
+                            world.setTile(spawn, constructor.newInstance(40));
+                            spawn = null;
                         }
 
                     } else { //Hvis object ikke er en ulv

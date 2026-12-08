@@ -15,46 +15,43 @@ public class Bear extends Hunter {
     int energyGainRabbit;
     int energyGainWolf;
     Location territory;
-    double territorySize;
+    int territorySize;
     boolean inTheMood;
+    int moodLevel;
 
 
     public Bear(){
-        super(60,  10, 10, 15);
+        this.territorySize = 7;
+        super(60,  10, 10, 7);
         super.diet.addAll(Set.of(Berry.class, Rabbit.class, Wolf.class));
         this.inTheMood = false;
-        territorySize = 15;
+        this.moodLevel = 0;
     }
     
     @Override 
     public void act(World world) {
-        super.age();
+        super.act(world);
 
-        if(energy <= 0){
-            die(world);
-            return;
-        }
+        // Stopper act hvis dyret er fjernet eller dødt
+        if (energy <= 0 || isRemoved) return;
 
         inTheMoodCounter();
-
-        try{
-            l = world.getLocation(this);
-        }catch(IllegalArgumentException e){
-            return;
-        }
 
         if(this.territory == null){
             this.territory = l;
         } 
 
-        if(world.isDay()){ //Hvis det er morgen eller eftermiddag, så går kaninen rundt
+        if(world.isDay()){ //Daglige handlinger for bjørnen
             isSleeping = false;
-            eat(world);
-
+            
             if(inTheMood){
                 lookForMate(world);
+                eat(world);
             } else {
-                moveAround(world);
+                super.hunt(world);
+                eat(world);
+                
+                if (isHunting == false && world.getCurrentTime() <= 7) moveAround(world);
             }
             
         } else if (world.isNight()){
@@ -75,7 +72,7 @@ public class Bear extends Hunter {
         List<Location> inTerritory = new ArrayList<>();
 
         for(Location location : list ){
-            if(Math.hypot(location.getX() - territory.getX(), location.getY() - territory.getY()) <= this.territorySize){ //Tjekker om locationen er for langt væk fra territory 
+            if(world.getDistance(location, territory) <= this.territorySize){ //Tjekker om locationen er for langt væk fra territory 
                 inTerritory.add(location);
             }
         }
@@ -89,46 +86,6 @@ public class Bear extends Hunter {
 
     }
 
-    @Override 
-    public void eat(World world) {
-        super.eat(world);
-
-        Set<Location> neighbours = world.getSurroundingTiles(l);
-        List<Location> list = new ArrayList<>(neighbours);
-
-        for(Location location : list){
-            
-            switch (world.getTile(location)) {
-                case Berry eatenBerry when eatenBerry.canBeEaten():
-                    eatenBerry.getEaten(world); //Opdaterer berry bush til ikke at have bær
-                    gainNutrition(energyGainBerry); //Tilføjer næring til energiniveau
-                    
-                    break;
-                
-                case Rabbit eatenRabbit:
-                    eatenRabbit.getEaten(world); //Fjerner kaninen fra verdenen
-                    gainNutrition(energyGainRabbit); //Tilføjer næring til energiniveau
-
-                    break;
-
-                case Wolf eatenWolf:
-                    eatenWolf.getEaten(world); //Fjerner ulv fra verdenen
-                    gainNutrition(energyGainWolf); //Tilføjer næring til energiniveau
-
-                    break;
-                case null:
-                    break;
-
-                default:
-                    break;
-            }
-            
-        
-        }
-        
-        
-
-    }
 
     @Override 
     public DisplayInformation getInformation(){
@@ -150,9 +107,14 @@ public class Bear extends Hunter {
     }
 
     public void inTheMoodCounter(){ //Opdater bjørnens inTheMood variabel
-        if(this.age > 40 && !inTheMood && this.energy > 30){
+        
+        if(this.moodLevel < 40){
+            inTheMood = false;
+            this.moodLevel++;
+        }
+
+        if(this.moodLevel >= 40){
             inTheMood = true;
-            System.out.println(1);
         }
     }
     
@@ -162,18 +124,21 @@ public class Bear extends Hunter {
         double nearestMateDistance = Double.MAX_VALUE;
         Bear nearestMate = null;
         for(Bear currentMate : allBears){
-            if(currentMate.getMood() && nearestMateDistance > world.getDistance(currentMate.getLocation(),l)){ //Finder den nærmeste bjørn som også er in the mood
+            if(currentMate.getMood() && nearestMateDistance > world.getDistance(currentMate.getLocation(),l) && currentMate != this){ //Finder den nærmeste bjørn som også er in the mood
                 nearestMateDistance = world.getDistance(currentMate.getLocation(),l);
                 nearestMate = currentMate;
             }
         }
         
         if(nearestMate != null){ //Går mod den nærmeste bjørn
+            System.out.println(1);
             moveTo(world, nearestMate.getLocation());
+            l = world.getLocation(this);
+            tryToMate(world, nearestMate);
         }
         
-        tryToMate(world, nearestMate);
-        System.out.println(2);
+        
+
 
     }
 
@@ -181,15 +146,16 @@ public class Bear extends Hunter {
         Set<Location> neighbours = world.getSurroundingTiles();
         List<Location> list = new ArrayList<>(neighbours);
 
-        if(list.contains(nearestMate.getLocation())){ //Tjekker om nearestMate er på surroundingTiles
-            Set<Location> freeNeighbours = world.getSurroundingTiles();
-            List<Location> freeList = new ArrayList<>(freeNeighbours);
+        Set<Location> freeNeighbours = world.getEmptySurroundingTiles();
+        List<Location> freeList = new ArrayList<>(freeNeighbours);
 
+        if(list.contains(nearestMate.getLocation()) && freeList.size() != 0){ //Tjekker om nearestMate er på surroundingTiles
             Random random = new Random();
 
             Bear bear = new Bear(); //Placerer en ny bjørn tilfældigt omkring denne bjørn
             world.setTile(freeList.get(random.nextInt(freeList.size())), bear);
-            
+
+            this.moodLevel = 0;
         }
     }
 
