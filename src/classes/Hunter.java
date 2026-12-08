@@ -97,7 +97,7 @@ public class Hunter extends Animal {
      */
 
     //Tjekker om argumentet (animal) er en threat
-    protected Boolean isThreat(Animal animal){
+    protected boolean isThreat(Animal animal){
         for (Class<? extends Animal> type : threats){
             if (type.isInstance(animal)){
                 return true;

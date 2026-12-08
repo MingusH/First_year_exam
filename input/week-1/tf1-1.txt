@@ -1,6 +1,5 @@
-15
-rabbit 30
-burrow 5
+5
+rabbit 3
 bear 4
 grass 20
 Carcass 3

@@ -21,6 +21,7 @@ public class Wolf extends Hunter {
         this.maxDistanceFromLeader = 2.5;
         this.diet.add(Carcass.class); //Tilføjer rabbit til diet
         this.diet.add(Rabbit.class);
+        this.threats.add(Wolf.class);
     }
 
     // --- ACT ---
@@ -37,8 +38,7 @@ public class Wolf extends Hunter {
             isSleeping = false;
             super.hunt(world);
             eat(world);
-            super.fight(world);
-            if(super.fight(world)) return;
+            if(fight(world)) return; //Hvis "this" døde i kamp - stop act
             
             if (isHunting == false && t <= 7) moveAround(world);
 
@@ -130,5 +130,16 @@ public class Wolf extends Hunter {
         // add fungi when it comes
 
         return new DisplayInformation(Color.WHITE, imageKey);
+    }
+
+    @Override
+    protected boolean isThreat(Animal animal){
+        //Tjekker om Wolf er en del af samme pack
+        if (animal instanceof Wolf otherWolf && otherWolf.pack == this.pack) {
+            return false;
+        }
+
+        //Hvis ikke wolf er i pack, så kaldes isThreat i Hunter
+        return super.isThreat(animal);
     }
 }
