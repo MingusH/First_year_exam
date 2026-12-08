@@ -1,8 +1,2 @@
-20
-wolf 3
-wolf 3
-wolf 3
-burrow 8
-rabbit 40
-grass 80
-
+5
+carcass fungi 5-10
