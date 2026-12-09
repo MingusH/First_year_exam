@@ -1,2 +1,3 @@
 5
 carcass fungi 5-10
+wolf 1
