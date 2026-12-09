@@ -3,7 +3,7 @@ import itumulator.executable.Program;
 import java.io.File;
 
 public class Main {
-
+    
     public static void main(String[] args) {
         File inputFile = new File("input/week-1/tf1-1.txt");
         InputReader inputReader = new InputReader(inputFile);

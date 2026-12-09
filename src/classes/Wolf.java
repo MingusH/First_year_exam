@@ -17,7 +17,7 @@ public class Wolf extends Hunter {
 
     // --- KONSTRUKTØR ---
     public Wolf() {
-        super(100, 10, 10, 3);
+        super(100, 10, 40, 6);
         this.maxDistanceFromLeader = 2.5;
         this.diet.add(Carcass.class); //Tilføjer rabbit til diet
         this.diet.add(Rabbit.class);

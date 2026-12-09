@@ -2,6 +2,7 @@ package classes;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 
 import itumulator.world.World;
@@ -121,11 +122,24 @@ public class Hunter extends Animal {
             int myEnergyBefore = energy;
             int opponentEnergyBefore = opponent.getEnergy();
 
+            //Opretter random for at afgøre fights med samme energi
+            Random random = new Random();
+            //Tjekker energi for begge
+
+            if (myEnergyBefore == opponentEnergyBefore){
+                if (random.nextBoolean()){ // 50/50 om hvilken der dør
+                    die(world);
+                    return true;
+                } else {
+                    opponent.die(world);
+                    return false;
+                }
+            }
             //Trækker energi niveauer fra hinanden:
             energy = energy - opponentEnergyBefore;
             opponent.energy = opponent.energy - myEnergyBefore;
 
-            //Tjekker energi for begge
+            //Tjekker energiresultat og handler derefter
             if (energy <= 0) {
                 die(world);
                 if (opponent.energy <= 0) opponent.die(world);

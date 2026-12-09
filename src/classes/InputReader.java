@@ -27,7 +27,7 @@ public class InputReader {
         this.inputFile = file; //Sætter fil til den tildelte input-fil
 
         try (Scanner s = new Scanner(file)){
-            this.p = new Program(s.nextInt(), 800, 600); //Sætter feltet p (Program) til size (fra fil) med display størrelse + delay
+            this.p = new Program(s.nextInt(), 800, 1000); //Sætter feltet p (Program) til size (fra fil) med display størrelse + delay
             this.world = p.getWorld(); //Sætter vores world til at hive programmet ud
         } catch (FileNotFoundException e){
             System.out.println("no such file: " + file.getName()); //Hvis der rejses en undtagelse, så printes dette
@@ -41,12 +41,18 @@ public class InputReader {
 
             while (s.hasNext()){
                 String[] line = s.nextLine().split(" ");
-
+                int num = 0;
+                boolean isFungi = false;
                 String object = line[0]; //Finder det objekt vi ønsker oprettet
-                String amountStr = line[1]; //Sætter antallet vi ønsker
+                if (line[1].equals("fungi")){
+                    num++;
+                    isFungi = true;
+                }
+
+                String amountStr = line[1 + num]; //Sætter antallet vi ønsker
                 Location spawn = null;
-                if(line.length >= 3){
-                   spawn = coordinateHandler(line[2], world); //sætter spawn til at være den givne koordinat hvis givet
+                if(line.length >= 3 + num){
+                   spawn = coordinateHandler(line[2 + num], world); //sætter spawn til at være den givne koordinat hvis givet
                 }
                 int amount = intervalHandler(amountStr); //Bruges hvis filen angiver interval
 
@@ -56,7 +62,7 @@ public class InputReader {
                     Class myClass = Class.forName(className); // finder klassen ud fra navnet (className)
                     Constructor constructor; //Erklærer "constructor" til den offentlige konstruktør for myClass
                     if (object.equalsIgnoreCase("carcass")){
-                        constructor = myClass.getConstructor(int.class); //Carcass har en konstruktør der tager size (int)
+                        constructor = myClass.getConstructor(boolean.class); //Carcass har en konstruktør der tager size (int)
                     } else {
                         constructor = myClass.getConstructor(); //Alle andre klasser har en tom konstruktør
                     }
@@ -80,12 +86,12 @@ public class InputReader {
                             // placer ulv i nærheden
                             spawn = world.getRandomEmptySurroundingTile(spawn);
                         }
-                    } else if (object.equalsIgnoreCase("Carcass")){
+                    } else if (object.equalsIgnoreCase("carcass")){
                         for (int i = 0; i < amount; i++){ //Opretter objektet i world (på en tile) amount-gange, ift. hvor
                             if(spawn == null){ //Giver tilfældig location hvis koordinat ikke er givet i inputfilen
                                 spawn = world.getRandomLocation(isNonBlocking); 
                             } 
-                            world.setTile(spawn, constructor.newInstance(40));
+                            world.setTile(spawn, constructor.newInstance(isFungi));
                             spawn = null;
                         }
 

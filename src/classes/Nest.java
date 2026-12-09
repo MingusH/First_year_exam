@@ -33,10 +33,8 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     @Override
     public void act(World world) {
         int t = world.getCurrentTime();
-        if (t > 7) checkForAnimal(world);   // nearby animals go inside at night
-        if (t == 15) breedAnimal();        // breed once per night
-        // morning: let them out. During the day, keep retrying for animals
-        // that couldn't find a free tile on the previous step.
+        if (t > 7) checkForAnimal(world);
+        if (t == 15) breedAnimal();
         if (t == 0 || (t <= 7 && !currentAnimals.isEmpty())) {
             ArrayList<Location> points = getReleasePoints(world);
             releaseAnimals(world, points);
@@ -79,7 +77,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
             if (spot != null) {
                 world.setTile(spot, animal);
             } else {
-                stillInside.add(animal); // no room: stay inside and retry next step
+                stillInside.add(animal); // ingen plads? prøver igen næste step
             }
         }
 
@@ -88,8 +86,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         currentAnimals.addAll(stillInside);
     }
 
-    // Finds a random empty tile around any of the release points,
-    // widening the search radius if the closest tiles are taken.
+    
     private Location findFreeTile(World world, ArrayList<Location> points, Random r) {
         for (int radius = 1; radius <= 3; radius++) {
             ArrayList<Location> free = new ArrayList<>();
@@ -125,8 +122,8 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     public void createAnimals(int adults){
         for (int i = 0; i < adults / 2 && !isFull(); i++) {
             animalType baby = createAnimal();
-            addAnimal(baby);          // baby belongs to this nest
-            currentAnimals.add(baby); // baby is inside, released in the morning
+            addAnimal(baby); 
+            currentAnimals.add(baby);
         }
     }
 

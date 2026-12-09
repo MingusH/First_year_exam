@@ -3,21 +3,81 @@ package classes;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
+import itumulator.world.Location;
 import itumulator.world.World;
 import java.awt.Color;
+import java.util.ArrayList;
+
 
 public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor{
     int size;
+    int startSize;
+    int sporeDistance;
+    boolean isFungi;
+
+    public Carcass(){
+        this.size = 40;
+        this.startSize = this.size;
+        this.isFungi = false;
+        this.sporeDistance = 10;
+    }
+
+    public Carcass(boolean isFungi){
+        this.size = 40;
+        this.startSize = this.size;
+        this.isFungi = isFungi;
+        this.sporeDistance = 10;
+    }
 
     public Carcass(int size){
         this.size = size;
+        this.startSize = this.size;
+        this.isFungi = false;
+        this.sporeDistance = 10;
+    }
+
+    public Carcass(int size, boolean isFungi){
+        this.size = size;
+        this.startSize = this.size;
+        this.isFungi = isFungi;
+        this.sporeDistance = 10;
     }
 
     @Override
     public void act(World world){
         size--;
-        if (size <= 0) world.delete(this);
+        if (isFungi && size > 0) {
+            size--;
+            if (world.getCurrentTime() == 10) spreadFungi(world);
+        }
+        if (size < startSize * -1) world.delete(this);
     }
+
+    public void spreadFungi(World world){
+        ArrayList<Carcass> carcasses = new ArrayList<>(getAllCarcass(world));
+        for (Carcass carcass: carcasses){
+            if (world.getDistance(world.getLocation(carcass), world.getLocation(this)) < sporeDistance && !carcass.isFungi){
+                carcass.becomeFungi();
+            }
+        }
+    }
+
+    public ArrayList<Carcass> getAllCarcass(World world){
+        int size = world.getSize();
+        ArrayList<Carcass> carcasses = new ArrayList<>();
+        for (int i = 0; i < size; i++){
+            for (int j = 0; i < size; i++){
+                if (world.getTile(new Location(i, j)) instanceof Carcass c) carcasses.add(c);
+            }
+        }
+        return carcasses;
+    }
+
+    public void becomeFungi(){
+        isFungi = true;
+    }
+
+    
 
     @Override
     public boolean canBeEaten(){
@@ -36,7 +96,9 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
 
     @Override
     public DisplayInformation getInformation(){
-        if (size < 20) return new DisplayInformation(Color.RED, "carcass-small");
+        if (size >= 0 && size < 20) return new DisplayInformation(Color.RED, "carcass-small");
+        if (size < 0 && startSize > 20) return new DisplayInformation(Color.GRAY, "fungi");
+        if (size < 0 && startSize < 20) return new DisplayInformation(Color.GRAY, "fungi-small");
         return new DisplayInformation(Color.RED, "carcass");
     }
 }
