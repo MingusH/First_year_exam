@@ -30,7 +30,7 @@ public class KravTesterTema1{
 
     /*  
         =================
-        TEMA 1 - Prædatorer, flokdyr, og territorier
+        TEMA 1 - Herbivore & Planter
         =================
     */ 
 
@@ -270,9 +270,167 @@ public class KravTesterTema1{
     void rabbitsShareBurrow(){
 
         World world = new World(5);
+        Burrow burrow = new Burrow();
+        Rabbit rabbit1 = new Rabbit();
+        Rabbit rabbit2 = new Rabbit();
+
+        world.setTile(new Location(1, 2), burrow);
+        world.setTile(new Location(2, 1), rabbit1);
+        world.setTile(new Location(2, 2), rabbit2);
+
+        rabbit1.occupyBurrow(world);
+        rabbit2.occupyBurrow(world);
+
+        //Er de ens?
+        assertSame(burrow, rabbit1.getBurrow(world));
+        assertSame(burrow, rabbit2.getBurrow(world));
+    }
+
+    @Test
+    void rabbitOnlyHasOneBurrow(){
+        World world = new World(5);
+
+        Burrow burrow1 = new Burrow();
+        Burrow burrow2 = new Burrow();
+        Rabbit rabbit = new Rabbit();
+
+        //Sætter Rabbit på lokation tæt på burrow 1
+        world.setTile(new Location(1, 2), burrow1);
+        world.setTile(new Location(1,1), rabbit);
+
+        rabbit.occupyBurrow(world); //Tjekker omkring sig for burrows, og knytter sig hvis muligt
+
+        assertSame(burrow1, rabbit.getBurrow(world));
+
+        world.setTile(new Location(4, 3), burrow2);
+        world.move(rabbit, new Location(4, 4)); //flytter til den næste burrow
+        rabbit.occupyBurrow(world); //Tjekker igen
+
+        //Tjekker hvorvidt den er knyttet til begge, eller hvis den er skiftet (som fejler)
+        assertFalse(burrow2 == rabbit.getBurrow(world));
+        assertTrue(burrow1 == rabbit.getBurrow(world));
 
     }
 
+    //Krav k1-2g: Kaniner søger mod deres huller når det bliver aften - hvor de sover.
+
+    @Test
+
+    void rabbitsGoTowardsBurrowWhenLate(){
+        World world = new World(5);
+        Rabbit rabbit = new Rabbit();
+        Burrow burrow = new Burrow();
+
+        world.setTile(new Location(1,1), burrow);
+        world.setTile(new Location(1, 2), rabbit);
+
+        //Sætter rabbit til burrow
+        rabbit.occupyBurrow(world);
+
+        //Flytter rabbit væk
+        world.move(rabbit, new Location(4, 4));
+
+        assertSame(burrow, rabbit.getBurrow(world));
+
+        //Sætter tidspunkt til dag
+        world.setDay();
+
+        //Gemmer distance og lokation fra start
+        double startDistanceToHome = world.getDistance(world.getLocation(rabbit), world.getLocation(burrow));
+        
+        //Går frem til nat
+        for (int i = 0 ; i < 8 ; i++){
+            world.step();
+        }
+
+        //Lader rabbit køre act 4 gange (skulle gerne bevæge sig nærmere burrow)
+        for (int i = 0 ; i < 4 ; i++){
+            rabbit.act(world);
+        }
+
+        double endDistanceToHome = world.getDistance(world.getLocation(rabbit), world.getLocation(burrow));
+
+        assertTrue(endDistanceToHome < startDistanceToHome, "Rabbit didn't get closer to the burrow");
+
+    }
+
+    @Test
+    void rabbitCanSleepInBurrow(){
+        World world = new World(5);
+        Rabbit rabbit = new Rabbit();
+        Burrow burrow = new Burrow();
+
+        world.setTile(new Location(1,1), burrow);
+        world.setTile(new Location(1, 2), rabbit);
+
+        //Sætter rabbit til burrow
+        rabbit.occupyBurrow(world);
+
+        assertSame(burrow, rabbit.getBurrow(world));
+
+        //Sætter tidspunkt til dag
+        world.setDay();
+
+        assertTrue(world.contains(rabbit));
+
+        //Kører tiden ind i natten
+        for (int i = 0 ; i < 12 ; i++){
+            world.step();
+        }
+
+        //Lader rabbit opdage at det er nat:
+        rabbit.act(world);
+
+        assertTrue(rabbit.getSleep());
+
+        //Lader burrow (nest) kører act
+        burrow.act(world);
+
+        //Asserttrue om rabbit ikke er på map (er i hulen)
+        assertTrue(burrow.getCurrentAnimals().contains(rabbit));
+        assertFalse(world.isOnTile(rabbit));
+    }
+
+    //Krav k1-3A: Huller kan blive lavet når inputfilerne beskriver dette (tilfældigt)
+    @Test
+    void BurrowsIsPlantedFromInputFileAtRandomLocations() {
+        // 2 filer som eksempel
+        assertEquals(1, burrowLocations(buildWorld("input/week-1/t1-3a.txt")).size());
+        assertEquals(15, burrowLocations(buildWorld("input/week-1/tf1-1.txt")).size());
+
+        // Placeringen skal være tilfældig: samme fil bygget flere gange giver forskellige placeringer
+        Set<Set<Location>> placementsSeen = new HashSet<>();
+        for (int i = 0; i < 10; i++) {
+            Set<Location> locations = burrowLocations(buildWorld("input/week-1/t1-3a.txt"));
+            for (Location l : locations) {
+                assertTrue(l.getX() >= 0 && l.getX() < 20 && l.getY() >= 0 && l.getY() < 20,
+                        "burrow placeret uden for verden: " + l);
+            }
+            placementsSeen.add(locations);
+        }
+        assertTrue(placementsSeen.size() > 1, "Græsset bør placeres tilfældigt");
+    }
+    
+    //Krav K1-3B: Dyr kan stå på kaninhul uden der sker noget
+
+    @Test
+    void animalCanStandOnBurrowWithoutAffectingIt() {
+        World world = new World(3);
+        Location sammeLocation = new Location(1, 1);
+        Burrow burrow = new Burrow();
+        Rabbit rabbit = new Rabbit();
+
+        world.setTile(sammeLocation, burrow);
+        world.setTile(sammeLocation, rabbit);
+
+        // Kaninen og hulen kan være på samme felt
+        assertSame(rabbit, world.getTile(sammeLocation));
+        assertSame(burrow, world.getNonBlocking(sammeLocation));
+
+        // begge objekter er stadig placeret på feltet.
+        assertEquals(sammeLocation, world.getLocation(rabbit));
+        assertEquals(sammeLocation, world.getLocation(burrow));
+    }
 
 
 
@@ -308,6 +466,12 @@ public class KravTesterTema1{
     private Set<Location> grassLocations(World world) {
         return locationsOf(world, Grass.class);
     }
+
+    // Finder lokationerne for alle burrows der er placeret på kortet
+    private Set<Location> burrowLocations(World world) {
+        return locationsOf(world, Burrow.class);
+    }
+    
 
     // Finder lokationerne for alle objekter af en given type der er placeret på kortet
     private Set<Location> locationsOf(World world, Class<?> type) {
