@@ -35,14 +35,13 @@ public class Rabbit extends Animal {
         if (world.getCurrentTime() >= 0 && world.getCurrentTime() <= 7) { // Hvis "dag" så eksekvér følgende:
             isSleeping = false; // Sover ikke
             occupyBurrow(world);
-            moveAround(world);
             eat(world); // Kalder superklassens eat
+            moveAround(world);
         } else if (world.getCurrentTime() > 7 && world.getCurrentTime() < 12) {
             eat(world);
             if (this.burrow != null) {
                 moveTo(world, burrow.getLocation(world));
             } else { // continues to move around and eat after 7 even if no burrow
-                eat(world);
                 occupyBurrow(world);
                 moveAround(world);
             }
