@@ -180,6 +180,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return this.nutrition;
     }
 
+    public boolean getSleep(){
+        return isSleeping;
+    }
+
         // === Action methods ===
 
     // Gør det muligt for dyr at rykke til specifikt felt
