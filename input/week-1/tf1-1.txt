@@ -1,2 +1,5 @@
-5
-carcass fungi 5-10
+15
+rabbit 30
+bear 4
+grass 20
+Carcass 10

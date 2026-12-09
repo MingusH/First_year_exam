@@ -157,5 +157,4 @@ public class Hunter extends Animal {
         //Givet at der ikke er nogen at kæmpe imod
         return false;
     }
-
 }

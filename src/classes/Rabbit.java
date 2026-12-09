@@ -13,7 +13,7 @@ public class Rabbit extends Animal {
 
     // KONSTRUKTØR
     public Rabbit() {
-        super(30, 5, 5);
+        super(30, 5, 20);
         diet.add(Grass.class);
     }
 
