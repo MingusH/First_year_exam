@@ -11,9 +11,6 @@ import itumulator.world.Location;
 import itumulator.world.World;
 
 public class Bear extends Hunter {
-    int energyGainBerry;
-    int energyGainRabbit;
-    int energyGainWolf;
     Location territory;
     int territorySize;
     boolean inTheMood;
@@ -21,9 +18,9 @@ public class Bear extends Hunter {
 
 
     public Bear(){
-        this.territorySize = 7;
-        super(60,  10, 10, 7);
+        super(60,  10, 50, 5);
         super.diet.addAll(Set.of(Berry.class, Rabbit.class, Wolf.class));
+        this.territorySize = 7;
         this.inTheMood = false;
         this.moodLevel = 0;
     }
@@ -44,14 +41,15 @@ public class Bear extends Hunter {
         if(world.isDay()){ //Daglige handlinger for bjørnen
             isSleeping = false;
             
-            if(inTheMood){
-                lookForMate(world);
+            if(inTheMood && lookForMate(world)){
                 eat(world);
             } else {
-                super.hunt(world);
-                eat(world);
-                
-                if (isHunting == false && world.getCurrentTime() <= 7) moveAround(world);
+                if(nearestEdibleInTerritory(world, l, huntingRadius) != null){
+                    moveTo(world, nearestEdibleInTerritory(world, l, huntingRadius));
+                    eat(world);
+                } else {
+                    moveAround(world);
+                }
             }
             
         } else if (world.isNight()){
@@ -63,27 +61,31 @@ public class Bear extends Hunter {
     
     @Override
     public void moveAround(World world) {
-        Set<Location> neighbours = world.getEmptySurroundingTiles();
-        List<Location> list = new ArrayList<>(neighbours);
-        if(list.size()==0){
-            return;
-        }
-
-        List<Location> inTerritory = new ArrayList<>();
-
-        for(Location location : list ){
-            if(world.getDistance(location, territory) <= this.territorySize){ //Tjekker om locationen er for langt væk fra territory 
-                inTerritory.add(location);
+        if(world.getDistance(l, territory) <= territorySize){
+            Set<Location> neighbours = world.getEmptySurroundingTiles();
+            List<Location> list = new ArrayList<>(neighbours);
+            
+            if(list.size()==0){
+                return;
             }
-        }
 
-        Random random = new Random();
-        
-        if(inTerritory.size()>0){
-            Location l = inTerritory.get(random.nextInt(inTerritory.size())); // Vælger et tilfældigt tomt felt omkring bjørnen
-            world.move(this,l);
-        }
+            List<Location> inTerritory = new ArrayList<>();
 
+            for(Location location : list ){
+                if(world.getDistance(location, territory) <= this.territorySize){ //Tjekker om locationen er for langt væk fra territory 
+                    inTerritory.add(location);
+                }
+            }
+
+            Random random = new Random();
+            
+            if(inTerritory.size()>0){
+                Location l = inTerritory.get(random.nextInt(inTerritory.size())); // Vælger et tilfældigt tomt felt omkring bjørnen
+                world.move(this,l);
+            }
+        } else {
+            moveTo(world, territory);
+        }
     }
 
 
@@ -109,7 +111,6 @@ public class Bear extends Hunter {
     public void inTheMoodCounter(){ //Opdater bjørnens inTheMood variabel
         
         if(this.moodLevel < 40){
-            inTheMood = false;
             this.moodLevel++;
         }
 
@@ -118,7 +119,7 @@ public class Bear extends Hunter {
         }
     }
     
-    public void lookForMate(World world){
+    public boolean lookForMate(World world){
         List<Bear> allBears = new ArrayList<>(world.getAll(Bear.class, getAreaFromPointAndRadius(world, l, world.getSize()))); //Opretter en ArrayList med alle bjørne
         
         double nearestMateDistance = Double.MAX_VALUE;
@@ -131,15 +132,14 @@ public class Bear extends Hunter {
         }
         
         if(nearestMate != null){ //Går mod den nærmeste bjørn
-            System.out.println(1);
             moveTo(world, nearestMate.getLocation());
             l = world.getLocation(this);
             tryToMate(world, nearestMate);
+            return true;
+        } else {
+            return false;
         }
         
-        
-
-
     }
 
     public void tryToMate(World world, Bear nearestMate){
@@ -154,9 +154,31 @@ public class Bear extends Hunter {
 
             Bear bear = new Bear(); //Placerer en ny bjørn tilfældigt omkring denne bjørn
             world.setTile(freeList.get(random.nextInt(freeList.size())), bear);
-
+            
             this.moodLevel = 0;
+            this.inTheMood = false;
+
+            nearestMate.moodLevel = 0;
+            nearestMate.inTheMood = false;
         }
+    }
+
+    //Finder den nærmeste edible som er indenfor bjørnens territory
+    public Location nearestEdibleInTerritory (World world, Location point, int radius){
+        ArrayList<Edible> nearEdibles = new ArrayList<>(findNearEdibles(world, point, radius));
+
+        Location nearestEdibleLocation = null;
+        double nearestEdibleDistance = Double.MAX_VALUE;
+        for(Edible currentEdible : nearEdibles){
+            if(world.getDistance(point, world.getLocation(currentEdible)) < nearestEdibleDistance && world.getDistance(territory, world.getLocation(currentEdible)) <= territorySize && currentEdible != this && isInDiet(currentEdible) && currentEdible.canBeEaten()) {
+                nearestEdibleDistance = world.getDistance(point, world.getLocation(currentEdible));
+                nearestEdibleLocation = world.getLocation(currentEdible);
+                
+            }
+        }
+        return nearestEdibleLocation;
+
+
     }
 
 }
