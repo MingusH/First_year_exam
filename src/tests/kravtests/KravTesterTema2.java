@@ -3,10 +3,7 @@ package tests.kravtests;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.io.File;
 
@@ -300,19 +297,6 @@ public class KravTesterTema2 {
         HJÆLPEMETODER
         =================
     */
-
-    //Finder antallet af et givent blocking-objekt på vores map:
-    private <T> int countBlocking(World world, Class<T> type) {
-        List<Location> locations = new ArrayList<>();
-
-        for (int x = 0; x < world.getSize(); x++) {
-            for (int y = 0; y < world.getSize(); y++) {
-                locations.add(new Location(x, y));
-            }
-        }
-        return world.getAll(type, locations).size();
-    }
-
 
     //Tema 2 - Hjælpemetoder
 
