@@ -38,10 +38,41 @@ class InputReaderTest {
     @Test
     void testIntervalHandlerSingleNumber() {
         InputReader ir = new InputReader(new File("input/week-1/t1-1a.txt"));
-        Random r = new Random();
         for (int i = 0; i < 1000; i++){
             assertEquals(ir.intervalHandler(i + ""), i);
         }
+    }
+
+    @Test
+    void testIntervalHandlerThrowsOnInvalidInput() {
+        InputReader ir = new InputReader(new File("input/week-1/t1-1a.txt"));
+
+        assertThrows(NumberFormatException.class, () -> ir.intervalHandler("abc"));
+
+        assertThrows(NumberFormatException.class, () -> ir.intervalHandler(""));
+
+        assertThrows(NumberFormatException.class, () -> ir.intervalHandler("2-x"));
+
+        assertThrows(IllegalArgumentException.class, () -> ir.intervalHandler("5-2"));
+        
+        for (int i = -1; i > -1000; i--){
+            String input = i + "";
+            // "-5" tolkes som et interval med tom min-værdi, så parseInt("") kaster en NumberFormatException
+            assertThrows(NumberFormatException.class, () -> ir.intervalHandler(input));
+        }
+    }
+
+    @Test
+    void testCoordinateHandlerThrowsOnInvalidInput() {
+        InputReader ir = new InputReader(new File("input/week-1/t1-1a.txt"));
+        World world = ir.getWorld();
+
+        // Mangler parenteser - x bliver en tom streng
+        assertThrows(NumberFormatException.class, () -> ir.coordinateHandler("1,2", world));
+        // Mangler komma
+        assertThrows(StringIndexOutOfBoundsException.class, () -> ir.coordinateHandler("(12)", world));
+        // Koordinaterne er ikke tal
+        assertThrows(NumberFormatException.class, () -> ir.coordinateHandler("(a,b)", world));
     }
 
     @Test

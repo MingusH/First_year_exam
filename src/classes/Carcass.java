@@ -66,7 +66,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         int size = world.getSize();
         ArrayList<Carcass> carcasses = new ArrayList<>();
         for (int i = 0; i < size; i++){
-            for (int j = 0; i < size; i++){
+            for (int j = 0; j < size; j++){
                 if (world.getTile(new Location(i, j)) instanceof Carcass c) carcasses.add(c);
             }
         }
