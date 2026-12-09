@@ -36,7 +36,6 @@ public class KravTesterTema2 {
     @Test 
     void wolfBuildWolfNest(){
         World world = new World(5);
-        WolfPack pack = new WolfPack();
         Wolf wolf = new Wolf();
 
         world.setTile(new Location(1, 1), wolf);
