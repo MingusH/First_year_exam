@@ -65,6 +65,10 @@ public class Wolf extends Hunter {
         pack.setNest(nest);
     }
 
+    public WolfPack getPack() {
+    return pack;
+    }
+
     @Override
     public void moveAround(World world) {
         if (pack.getLeader() == this) { // Hvis denne ulv er packLeader
@@ -74,8 +78,7 @@ public class Wolf extends Hunter {
 
         // Hvis denne ulv ikke er packLeader
         if (pack.getLeader().isRemoved == true) return;
-        
-        
+
         leaderLocation = world.getLocation(pack.getLeader());
 
         if(world.getDistance(l, leaderLocation) >= this.maxDistanceFromLeader){

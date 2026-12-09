@@ -408,7 +408,7 @@ public class KravTesterTema1{
             }
             placementsSeen.add(locations);
         }
-        assertTrue(placementsSeen.size() > 1, "Græsset bør placeres tilfældigt");
+        assertTrue(placementsSeen.size() > 1, "Burrow bør placeres tilfældigt");
     }
     
     //Krav K1-3B: Dyr kan stå på kaninhul uden der sker noget
