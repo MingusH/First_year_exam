@@ -22,14 +22,34 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class KravTester {
 
-    // Krav K1-1a.: Græs kan plantes når input-filerne beskriver det, og placeringen er tilfældig.
+/*
+    KRAVTESTER - JUnit Testing
+    ================================
+    Vi bruger denne klasse til at teste alle vores metoder og funktioner ud fra de krav givet i opgavebeskrivelsen.
+
+    Disse tests er skrevet løbende, men også opdateret / ændret i takt med faktorisering af koden.
+
+    Vh. Mingus, Carl & Rasmus
+    ================================
+*/
+
+
+    /*  
+        =================
+        TEMA 1 - Prædatorer, flokdyr, og territorier
+        =================
+    */ 
+
+    // Krav K1-1a: Græs kan plantes når input-filerne beskriver det, og placeringen er tilfældig.
+
     @Test
     void grassIsPlantedFromInputFileAtRandomLocations() {
         // Fast antal græs (t1-1a: "grass 3", t1-1b: "grass 1")
         assertEquals(3, grassLocations(buildWorld("input/week-1/t1-1a.txt")).size());
         assertEquals(1, grassLocations(buildWorld("input/week-1/t1-1b.txt")).size());
 
-        // Interval (t1-1c: "grass 20-30") - antallet skal ligge i intervallet og variere mellem kørsler
+        // Interval (t1-1c: "grass 20-30") - antallet skal ligge i intervallet og
+        // variere mellem kørsler
         Set<Integer> amountsSeen = new HashSet<>();
         for (int i = 0; i < 20; i++) {
             int amount = grassLocations(buildWorld("input/week-1/t1-1c.txt")).size();
@@ -38,7 +58,8 @@ public class KravTester {
         }
         assertTrue(amountsSeen.size() > 1, "Antallet af græs i et interval bør være tilfældigt");
 
-        // Placeringen skal være tilfældig: samme fil bygget flere gange giver forskellige placeringer
+        // Placeringen skal være tilfældig: samme fil bygget flere gange giver
+        // forskellige placeringer
         Set<Set<Location>> placementsSeen = new HashSet<>();
         for (int i = 0; i < 10; i++) {
             Set<Location> locations = grassLocations(buildWorld("input/week-1/t1-1a.txt"));
@@ -260,7 +281,11 @@ public class KravTester {
 
     }
 
-    // === TEMA 2 ===
+    /*  
+        =================
+        TEMA 2 - Prædatorer, flokdyr, og territorier
+        =================
+    */ 
 
     //Krav k2-3A: Ulve og deres flok, tilhører en ulvehule, det er også her de formerer sig. Ulve ’bygger’ selv deres huler. Møder en ulv en ulv fra en anden flok, kæmper de mod hinanden.
 
