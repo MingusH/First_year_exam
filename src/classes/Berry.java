@@ -8,10 +8,10 @@ import itumulator.simulator.Actor;
 import itumulator.world.World;
 
 public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
-    Boolean fruitBearing;
-    int growSpeed;
-    int growthProcess;
-    int nutrition;
+    private Boolean fruitBearing;
+    private int growSpeed;
+    private int growthProcess;
+    private int nutrition;
     
     // --- KONSTRUKTØR ---
     public Berry(){

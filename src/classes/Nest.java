@@ -43,7 +43,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         }
     }
 
-    void checkForAnimal(World world) {
+    protected void checkForAnimal(World world) {
         Set<Location> set = world.getSurroundingTiles(world.getLocation(this));
         Object onTop = world.getTile(getLocation(world));
         if (animalClass.isInstance(onTop) && animals.contains(onTop)) {
@@ -64,13 +64,13 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         }
     }
 
-    public ArrayList<Location> getReleasePoints(World world){
+    protected ArrayList<Location> getReleasePoints(World world){
             ArrayList<Location> points = new ArrayList<>();
             points.add(getLocation(world));
             return points;
     }
 
-    void releaseAnimals(World world, ArrayList<Location> pointsOfRelease) {
+    protected void releaseAnimals(World world, ArrayList<Location> pointsOfRelease) {
         Random r = new Random();
         ArrayList<animalType> stillInside = new ArrayList<>();
 
@@ -89,7 +89,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     }
 
     
-    private Location findFreeTile(World world, ArrayList<Location> points, Random r) {
+    protected Location findFreeTile(World world, ArrayList<Location> points, Random r) {
         for (int radius = 1; radius <= 3; radius++) {
             ArrayList<Location> free = new ArrayList<>();
             for (Location p : points) {
@@ -102,11 +102,11 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         return null;
     }
 
-    public ArrayList<animalType> getBreedingPool(){
+    protected ArrayList<animalType> getBreedingPool(){
         return currentAnimals;
     }
 
-    public void breedAnimal(){
+    protected void breedAnimal(){
         if (hasBred) return;
 
         int adults = 0;
@@ -121,7 +121,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         hasBred = true;
     }
 
-    public void createAnimals(int adults){
+    protected void createAnimals(int adults){
         for (int i = 0; i < adults / 2 && !isFull(); i++) {
             animalType baby = createAnimal();
             addAnimal(baby); 
@@ -129,26 +129,26 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         }
     }
 
-    public Nest<animalType> createNest(World world, Location point){
+    protected Nest<animalType> createNest(World world, Location point){
         Nest<animalType> nest = newNest();
         world.setTile(point, nest);
         return nest;
     }
 
-    public void addAnimal(animalType animal){
+    protected void addAnimal(animalType animal){
         if (animals.size() < maxSize)
             animals.add(animal); 
     }
 
-    public void removeAnimal(animalType animal){
+    protected void removeAnimal(animalType animal){
         animals.remove(animal);
     }
 
-    public Boolean isFull(){
+    protected Boolean isFull(){
         return animals.size() >= maxSize;
     }
 
-    public Boolean isCurrentlyFull() {
+    protected Boolean isCurrentlyFull() {
         return currentAnimals.size() >= maxSize;
     }
 
@@ -156,7 +156,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         return currentAnimals;
     }
 
-    Location getLocation(World world) {
+    protected Location getLocation(World world) {
         return world.getLocation(this);
     }
 

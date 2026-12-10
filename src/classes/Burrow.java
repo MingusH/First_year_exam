@@ -46,29 +46,17 @@ public class Burrow extends Nest<Rabbit> {
         }
     }
 
-    void digBurrow(World world) {
-        Location l = world.getRandomLocation(true);
-        if (l == null){
-            return;
-        }
 
-        world.setTile(l, new Burrow());
-        if (world.getNonBlocking(l) instanceof Burrow b) {
-            tunnel.add(b);
-            b.connectTunnel(tunnel);
-        }
-    }
-
-    public void connectTunnel(ArrayList<Burrow> tunnel) {
+    protected  void connectTunnel(ArrayList<Burrow> tunnel) {
         this.tunnel = tunnel;
     }
 
-    public ArrayList<Burrow> getTunnel(){
+    protected ArrayList<Burrow> getTunnel(){
         return tunnel;
     }
 
     @Override 
-    public ArrayList<Location> getReleasePoints(World world){
+    protected ArrayList<Location> getReleasePoints(World world){
         ArrayList<Location> points = new ArrayList<>();
 
         for (Burrow burrow: tunnel){
@@ -79,7 +67,7 @@ public class Burrow extends Nest<Rabbit> {
     }
 
     @Override
-    public ArrayList<Rabbit> getBreedingPool() {
+    protected ArrayList<Rabbit> getBreedingPool() {
         ArrayList<Rabbit> pool = new ArrayList<>();
         for (Burrow b : tunnel) {
             pool.addAll(b.getCurrentAnimals());

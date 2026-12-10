@@ -10,8 +10,8 @@ import itumulator.world.Location;
 
 abstract class Hunter extends Animal {
 
-    int huntingRadius; // Sigteafstand til prey
-    boolean isHunting;
+    protected int huntingRadius; // Sigteafstand til prey
+    protected boolean isHunting;
     protected Set<Class<? extends Animal>> threats; // Definere hvad der er en threat
 
 
@@ -30,7 +30,7 @@ abstract class Hunter extends Animal {
      */
 
     // === GET AREA FROM POINT AND RADIUS ===
-    public ArrayList<Location> getAreaFromPointAndRadius(World world, Location point, int radius) {
+    protected ArrayList<Location> getAreaFromPointAndRadius(World world, Location point, int radius) {
         ArrayList<Location> area = new ArrayList<>();
         Location loc;
 
@@ -48,12 +48,12 @@ abstract class Hunter extends Animal {
     }
 
     // === FIND NÆRLIGGENDE "EDIBLE" objekter I AREA ===
-    public ArrayList<Edible> findNearEdibles(World world, Location point, int radius) {
+    protected ArrayList<Edible> findNearEdibles(World world, Location point, int radius) {
         return new ArrayList<Edible>(world.getAll(Edible.class, getAreaFromPointAndRadius(world, point, radius)));
     }
 
     // === HUNT METODE ===
-    public void hunt(World world) {
+    protected void hunt(World world) {
 
         isHunting = true;
 
@@ -110,7 +110,7 @@ abstract class Hunter extends Animal {
     }
 
     //Fight metode - retunerer boolean om hvorvidt hunter døde
-    public boolean fight(World world) {
+    protected boolean fight(World world) {
         //
         for (Location location : world.getSurroundingTiles(l)) {
             Object tile = world.getTile(location);

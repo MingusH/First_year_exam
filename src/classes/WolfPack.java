@@ -4,9 +4,9 @@ import java.util.ArrayList;
 
 
 public class WolfPack {
-    Wolf packLeader;
-    ArrayList<Wolf> pack;
-    WolfNest nest;
+    protected Wolf packLeader;
+    protected ArrayList<Wolf> pack;
+    protected WolfNest nest;
 
     // --- KONSTRUKTØR ---
     public WolfPack(){
@@ -22,11 +22,11 @@ public class WolfPack {
         wolf.setPack(this); //Sætter ulvens pack
     }
 
-    public void removeWolf(Wolf wolf){
+    protected void removeWolf(Wolf wolf){
         pack.remove(wolf);
     }
 
-    public Wolf getLeader(){
+    protected Wolf getLeader(){
         return pack.get(0);
     }
 
@@ -34,7 +34,7 @@ public class WolfPack {
         return pack;
     }
 
-    public void setNest(WolfNest nest){
+    protected void setNest(WolfNest nest){
         this.nest = nest;
     }
 

@@ -106,7 +106,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     // EAT METODE for alle dyr
-    public void eat(World world) {
+    protected void eat(World world) {
         Location currentLocation = world.getLocation(this); //Finder aktuel lokation
         Object nonBlockingObject = world.getNonBlocking(currentLocation); //Ser om der er nonblocking element på lokation
         if (nonBlockingObject instanceof Edible edible) { //Tjekker om nonblocking implementerer edible
@@ -152,7 +152,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     // Tilføjer indtaget næring
-    public void gainNutrition(int addedEnergy) {
+    private void gainNutrition(int addedEnergy) {
         if (energy < maxEnergy) { // Ændrer energiniveau for at spise.
             if (this.maxEnergy - this.energy > addedEnergy) {
                 this.energy = this.energy + addedEnergy;
@@ -187,7 +187,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         // === Action methods ===
 
     // Gør det muligt for dyr at rykke til specifikt felt
-    public void moveTo(World world, Location to) {
+    protected void moveTo(World world, Location to) {
 
         // Finder tiles
         ArrayList<Location> neighbours = new ArrayList<>(world.getEmptySurroundingTiles(l));
@@ -210,7 +210,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     }
 
     // Ryk til en tilfældig tom plads omkring nuværend elokation
-    public void moveAround(World world) {
+    protected void moveAround(World world) {
         Set<Location> neighbours = world.getEmptySurroundingTiles();
         List<Location> list = new ArrayList<>(neighbours);
         Random random = new Random();
@@ -234,7 +234,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return maxEnergy;
     }
 
-    public Location getLocation() {
+    protected Location getLocation() {
         return l;
     }
 

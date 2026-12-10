@@ -10,10 +10,10 @@ import java.util.ArrayList;
 
 
 public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor{
-    int size;
-    int startSize;
-    int sporeDistance;
-    boolean isFungi;
+    private int size;
+    private int startSize;
+    private int sporeDistance;
+    private boolean isFungi;
     
     // --- KONSTRUKTØRER ---
     public Carcass(){
@@ -56,7 +56,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
     }
 
     // --- METODER ---
-    public void spreadFungi(World world){
+    private void spreadFungi(World world){
         ArrayList<Carcass> carcasses = new ArrayList<>(getAllCarcass(world));
         for (Carcass carcass: carcasses){
             if (world.getDistance(world.getLocation(carcass), world.getLocation(this)) < sporeDistance && !carcass.isFungi){
@@ -65,7 +65,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         }
     }
 
-    public ArrayList<Carcass> getAllCarcass(World world){
+    private ArrayList<Carcass> getAllCarcass(World world){
         int size = world.getSize();
         ArrayList<Carcass> carcasses = new ArrayList<>();
         for (int i = 0; i < size; i++){

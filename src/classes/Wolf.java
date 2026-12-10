@@ -11,9 +11,9 @@ import itumulator.world.Location;
 import itumulator.world.World;
 
 public class Wolf extends Hunter {
-    WolfPack pack;
-    Location leaderLocation;
-    double maxDistanceFromLeader;
+    protected WolfPack pack;
+    private Location leaderLocation;
+    private double maxDistanceFromLeader;
 
     // --- KONSTRUKTØR ---
     public Wolf() {
@@ -117,7 +117,7 @@ public class Wolf extends Hunter {
         super.die(world);
     }
 
-    public void setPack(WolfPack pack) {
+    protected void setPack(WolfPack pack) {
         this.pack = pack;
     }
 

@@ -15,7 +15,7 @@ import java.awt.Color;
 
 public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider, Edible {
 
-    protected int nutrition;
+    private int nutrition;
 
     // --- KONSTRUKTØR ---
     public Grass(){
@@ -49,7 +49,7 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
         world.delete(this);
     }
 
-    public void grow(World world){
+    private void grow(World world){
                 // Spredning af græs:
 
         Random r = new Random();

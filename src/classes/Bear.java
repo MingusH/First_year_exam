@@ -14,7 +14,7 @@ public class Bear extends Hunter {
     private Location territory;
     private int territorySize;
     private boolean inTheMood;
-    int moodLevel;
+    private int moodLevel;
 
     // --- KONSTRUKTØR ---
     public Bear(){
@@ -63,7 +63,7 @@ public class Bear extends Hunter {
 
     // --- Metoder ---
     @Override
-    public void moveAround(World world) {
+    protected void moveAround(World world) {
         if(world.getDistance(l, territory) <= territorySize){
             Set<Location> neighbours = world.getEmptySurroundingTiles();
             List<Location> list = new ArrayList<>(neighbours);
@@ -92,26 +92,11 @@ public class Bear extends Hunter {
     }
 
 
-    @Override 
-    public DisplayInformation getInformation(){
-        String imageKey = "bear";
-        if (age <= 40){
-            imageKey = imageKey + "-small";
-        } 
-        if (isSleeping){
-            imageKey = imageKey + "-sleeping";
-        }
-        // add fungi when it comes
-
-
-        return new DisplayInformation(Color.WHITE, imageKey);
-    }
-
-    public boolean getMood(){
+    private boolean getMood(){
         return this.inTheMood;
     }
 
-    public void inTheMoodCounter(){ //Opdater bjørnens inTheMood variabel
+    private void inTheMoodCounter(){ //Opdater bjørnens inTheMood variabel
         
         if(this.moodLevel < 40){
             this.moodLevel++;
@@ -124,7 +109,7 @@ public class Bear extends Hunter {
     
     // --- MATING SYSTEM ---
 
-    public boolean lookForMate(World world){
+    private boolean lookForMate(World world){
         List<Bear> allBears = new ArrayList<>(world.getAll(Bear.class, getAreaFromPointAndRadius(world, l, world.getSize()))); //Opretter en ArrayList med alle bjørne
         
         double nearestMateDistance = Double.MAX_VALUE;
@@ -147,7 +132,7 @@ public class Bear extends Hunter {
         
     }
 
-    public void tryToMate(World world, Bear nearestMate){
+    private void tryToMate(World world, Bear nearestMate){
         Set<Location> neighbours = world.getSurroundingTiles();
         List<Location> list = new ArrayList<>(neighbours);
 
@@ -171,7 +156,7 @@ public class Bear extends Hunter {
 
     // --- JAGT SYSTEM ---
     //Finder den nærmeste edible som er indenfor bjørnens territory
-    public Location nearestEdibleInTerritory (World world, Location point, int radius){
+    private Location nearestEdibleInTerritory (World world, Location point, int radius){
         ArrayList<Edible> nearEdibles = new ArrayList<>(findNearEdibles(world, point, radius));
 
         Location nearestEdibleLocation = null;
@@ -188,4 +173,18 @@ public class Bear extends Hunter {
 
     }
 
+    @Override 
+    public DisplayInformation getInformation(){
+        String imageKey = "bear";
+        if (age <= 40){
+            imageKey = imageKey + "-small";
+        } 
+        if (isSleeping){
+            imageKey = imageKey + "-sleeping";
+        }
+        // add fungi when it comes
+
+
+        return new DisplayInformation(Color.WHITE, imageKey);
+    }
 }
