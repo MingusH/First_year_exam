@@ -4,9 +4,12 @@ import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 import java.io.File;
 
+import classes.Bear;
+import classes.Berry;
 import classes.InputReader;
 import classes.Rabbit;
 import classes.Wolf;
@@ -289,8 +292,219 @@ public class KravTesterTema2 {
         assertFalse(secondPack.getPack().contains(weakerWolf), "Den døde ulv burde fjernes fra sin flok");
     }
 
+    //Krav K2-4a: Bjørne kan placeres på kortet når input filerne beskriver dette.
+    @Test
+    void bearsArePlacedFromInputFile() {
+        //tjek af indlæsning af fast antal
+        assertEquals(1, bearLocations(buildWorld("input/week-2/t2-4a.txt")).size());
+        assertEquals(2, bearLocations(buildWorld("input/week-2/t2-4b.txt")).size());
+        assertEquals(1, bearLocations(buildWorld("input/week-2/t2-5a.txt")).size());
 
+        //Tjek af præcis koordinat placering
+        for (int i = 0; i < 10; i++){
+            World world = buildWorld("input/week-2/t2-4a.txt");
+            assertEquals(Set.of(new Location(3, 5)), bearLocations(world), "Bjørnen burde altid placeres på (3,5)");
+        }
+
+        //tjek af tilfældige placeringer
+        Set<Set<Location>> placementsSeen = new HashSet<>();
+        for (int i = 0; i < 10; i++) {
+            World world = buildWorld("input/week-2/tf2-4.txt");
+            Set<Location> locations = bearLocations(world);
+
+            for (Location location : locations) {
+                assertTrue(location.getX() >= 0 && location.getX() < world.getSize() && location.getY() >= 0 && location.getY() < world.getSize(), "Bjørn placeret uden for verden: " + location);
+            }
+
+            placementsSeen.add(locations);
+        }
+        assertTrue(placementsSeen.size() > 1, "Bjørnene bør placeres tilfældigt");
+    }
+
+    //Krav K2-4b: Bjørne jager ligesom ulve og spiser også alt.
+    @Test
+    void bearHuntsAndEatsAndGainEnergy() {
+        
+
+        // === RABBIT ===
+        World world = new World(5);
+        Rabbit rabbit = new Rabbit();
+        Bear bear = new Bear();
+        //Indsætter bear og rabbit, som er på diet
+        world.setTile(new Location(2, 2), bear);
+        world.setTile(new Location(3, 2), rabbit);
+
+        // Gør bjørnen sulten, så den kan få mere energi fra kaninen.
+        for (int i = 0; i < 10; i++) {
+            bear.age();
+        }
+        int energyBeforeHunt = bear.getEnergy();
+
+        bear.act(world);
+
+        //Tjekker at rabbit er spist og bear energy nu er større efter hunt + eat er kaldt
+        assertFalse(world.contains(rabbit), "Kaninen burde være blevet spist");
+        assertTrue(bear.getEnergy() > energyBeforeHunt,
+                "Bjørnen energi burde stige efter at have spist kaninen");
+
+        // === BERRY ===
+        World world2 = new World(5);
+        Berry berry = new Berry();
+        Bear bear2 = new Bear();
+        //Indsætter bear og berry, som er på diet
+        world2.setTile(new Location(2, 2), bear2);
+        world2.setTile(new Location(3, 2), berry);
+
+        // Gør bjørnen sulten, så den kan få mere energi fra bærene.
+        for (int i = 0; i < 10; i++) {
+            bear2.age();
+        }
+        energyBeforeHunt = bear2.getEnergy();
+
+        bear2.act(world2);
+
+        //Tjekker at berry er spist og bear energy nu er større efter hunt + eat er kaldt
+        assertFalse(berry.canBeEaten(), "Bær burde være blevet spist");
+        assertTrue(bear2.getEnergy() > energyBeforeHunt,
+                "Bjørnens energi burde stige efter at have spist bærene"); 
+
+        // === WOLF ===
+        Wolf wolf = new Wolf();
+        WolfPack pack = new WolfPack();
+        pack.addWolf(wolf);
+        World world3 = new World(5);
+        Bear bear3 = new Bear();
+        //Indsætter bear og wolf, som er på diet
+        world3.setTile(new Location(2, 2), bear3);
+        world3.setTile(new Location(3, 2), wolf);
+
+        // Gør bjørnen sulten, så den kan få mere energi fra ulven.
+        for (int i = 0; i < 10; i++) {
+            bear3.age();
+        }
+        energyBeforeHunt = bear3.getEnergy();
+
+        bear3.act(world3);
+
+        //Tjekker at wolf er spist og bear energy nu er større efter hunt + eat er kaldt
+        assertFalse(world3.contains(wolf), "Ulven burde være blevet spist");
+        assertTrue(bear3.getEnergy() > energyBeforeHunt,
+                "Bjørnens energi burde stige efter at have spist ulven");
+    }
     
+    //Krav K2-5a: Bjørnen er meget territoriel, og har som udgangspunkt ikke et bestemt sted den ’bor’. Den knytter sig derimod til et bestemt område og bevæger sig sjældent ud herfra. Dette territories centrum bestemmes ud fra bjørnens startplacering på kortet. 
+    @Test
+    void bearStaysInTerritory(){
+        for(int i = 0; i < 30; i++){
+
+            World world = new World(25);
+            Bear bear = new Bear();
+
+            world.setTile(new Location(12, 12), bear);
+
+            while(world.contains(bear)){
+                world.setCurrentLocation(world.getLocation(bear));
+                bear.act(world);
+                world.step();
+
+                if(!world.contains(bear)){
+                    break;
+                }
+                
+                assertTrue(world.getDistance(world.getLocation(bear),new Location(12,12)) <= 7, "Bjørnen skal blive i sit territorium");
+            }
+        }
+        
+    }
+
+    //Krav K2-6a: Dertil spiser bjørne også bær fra buske (såsom blåbær og hindbær) når de gror i området. Bær er en god ekstra form for næring for bjørnen (om end det ikke giver samme mængde energi som når de spiser kød), men som det er med buske går der tid før bær gror tilbage.
+    @Test
+    void bearEatsBerriesAndTheyGrowBack(){
+        World world = new World(5);
+        Berry berry = new Berry();
+        Bear bear = new Bear();
+        //Indsætter bear og berry, som er på diet
+        world.setTile(new Location(2, 2), bear);
+        world.setTile(new Location(3, 2), berry);
+
+        // Gør bjørnen sulten, så den kan få mere energi fra bærene.
+        for (int i = 0; i < 10; i++) {
+            bear.age();
+        }
+        int energyBeforeEating = bear.getEnergy();
+
+        // Første måltid: bjørnen spiser bærene og får energi
+        world.setCurrentLocation(world.getLocation(bear));
+        bear.act(world);
+
+        assertFalse(berry.canBeEaten(), "Bær burde være blevet spist");
+        assertTrue(bear.getEnergy() > energyBeforeEating, "Bjørnens energi burde stige efter at have spist bærene");
+
+        // Bærene skal gro tilbage, så bjørnen kan spise dem igen
+        int berriesEaten = 1;
+        for(int i = 0; i < 30; i++){
+            berry.act(world);
+
+            boolean couldBeEatenBefore = berry.canBeEaten();
+            world.setCurrentLocation(world.getLocation(bear));
+            bear.act(world);
+
+            //Tæller kun når bærene går fra spiselige til spist
+            if(couldBeEatenBefore && !berry.canBeEaten()){
+                berriesEaten++;
+            }
+        }
+
+        assertTrue(berriesEaten > 2, "Bær skal kunne gro tilbage så bjørnen kan spise dem igen");
+    }
+
+    //Krav KF2-2 Dog er bjørnen ikke et flokdyr, og mødes kun med andre bjørne når de skal parre sig. Bjørnen kan også dø og fjernes her fra verdenen.
+    @Test
+    void bearsCanMateAndDie(){
+        World world = new World(20);
+        Bear bear = new Bear();
+        Bear bear2 = new Bear();
+        Berry berry = new Berry();
+        Berry berry2 = new Berry();
+
+        world.setTile(new Location(5, 5), bear);
+        world.setTile(new Location(4, 4), berry);
+
+        world.setTile(new Location(15, 15), bear2);
+        world.setTile(new Location(16, 16), berry2);
+
+        int bearAmountPeak = 2;
+        for(int i = 0; i < 60; i++){
+
+            berry.act(world);
+            berry2.act(world);
+
+            if(world.contains(bear)){
+                world.setCurrentLocation(world.getLocation(bear));
+                bear.act(world);
+            }
+            
+            if(world.contains(bear2)){
+                world.setCurrentLocation(world.getLocation(bear2));
+                bear2.act(world);
+            }
+
+            if(bearLocations(world).size() > bearAmountPeak){
+                bearAmountPeak = bearLocations(world).size();
+            }
+        }
+
+        for(int j = 0; j < 50; j++){
+            bear.age();
+        }
+        
+        bear.act(world);
+
+        //Tjekker om antal af bjørne stiger på noget tidspunkt + tjekker om bjørnen kan dø
+        assertTrue(bearAmountPeak > 2, "Bjørnene lykkedes ikke i at mate");
+        assertFalse(world.contains(bear), "Bjørnene døde ikke");
+    }
+
 
     /*
         =================
@@ -338,4 +552,18 @@ public class KravTesterTema2 {
         return wolves;
     }
 
+    private Set<Location> bearLocations(World world) {
+        Set<Location> locations = new HashSet<>();
+
+        for (int x = 0; x < world.getSize(); x++) {
+            for (int y = 0; y < world.getSize(); y++) {
+                Location location = new Location(x, y);
+                if (world.getTile(location) instanceof Bear) {
+                    locations.add(location);
+                }
+            }
+        }
+
+        return locations;
+    }
 }

@@ -18,6 +18,7 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
         this.fruitBearing = true;
         this.growSpeed = 5;
         this.growthProcess = 0;
+        this.nutrition = 5;
     }
 
     @Override
