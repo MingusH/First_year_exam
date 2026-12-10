@@ -18,7 +18,6 @@ public class Bear extends Hunter {
 
 
     public Bear(){
-        this.territorySize = 7;
         super(60,  10, 50, 7);
         super.diet.addAll(Set.of(Berry.class, Rabbit.class, Wolf.class, Carcass.class));
         this.territorySize = 7;
