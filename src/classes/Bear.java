@@ -16,7 +16,7 @@ public class Bear extends Hunter {
     private boolean inTheMood;
     int moodLevel;
 
-
+    // --- KONSTRUKTØR ---
     public Bear(){
         super(60,  10, 50, 7);
         super.diet.addAll(Set.of(Berry.class, Rabbit.class, Wolf.class, Carcass.class));
@@ -25,6 +25,7 @@ public class Bear extends Hunter {
         this.moodLevel = 0;
     }
     
+    // --- ACT ---
     @Override 
     public void act(World world) {
         super.act(world);
@@ -59,6 +60,8 @@ public class Bear extends Hunter {
         
     }
     
+
+    // --- Metoder ---
     @Override
     public void moveAround(World world) {
         if(world.getDistance(l, territory) <= territorySize){
@@ -119,6 +122,8 @@ public class Bear extends Hunter {
         }
     }
     
+    // --- MATING SYSTEM ---
+
     public boolean lookForMate(World world){
         List<Bear> allBears = new ArrayList<>(world.getAll(Bear.class, getAreaFromPointAndRadius(world, l, world.getSize()))); //Opretter en ArrayList med alle bjørne
         
@@ -163,6 +168,8 @@ public class Bear extends Hunter {
         }
     }
 
+
+    // --- JAGT SYSTEM ---
     //Finder den nærmeste edible som er indenfor bjørnens territory
     public Location nearestEdibleInTerritory (World world, Location point, int radius){
         ArrayList<Edible> nearEdibles = new ArrayList<>(findNearEdibles(world, point, radius));

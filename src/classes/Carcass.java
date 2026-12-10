@@ -14,7 +14,8 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
     int startSize;
     int sporeDistance;
     boolean isFungi;
-
+    
+    // --- KONSTRUKTØRER ---
     public Carcass(){
         this.size = 40;
         this.startSize = this.size;
@@ -43,6 +44,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         this.sporeDistance = 10;
     }
 
+    // --- ACT ---    
     @Override
     public void act(World world){
         size--;
@@ -53,6 +55,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         if (size < startSize * -1) world.delete(this);
     }
 
+    // --- METODER ---
     public void spreadFungi(World world){
         ArrayList<Carcass> carcasses = new ArrayList<>(getAllCarcass(world));
         for (Carcass carcass: carcasses){

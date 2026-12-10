@@ -10,12 +10,14 @@ public class Burrow extends Nest<Rabbit> {
     
     private ArrayList<Burrow> tunnel;
 
+    // --- KONSTRUKTØR ---
     public Burrow() {
         super(20, Rabbit.class);
         this.tunnel = new ArrayList<>();
         tunnel.add(this);
     }
 
+    // --- ACT ---
     @Override
     public void act(World world) {
         super.act(world);
@@ -31,6 +33,8 @@ public class Burrow extends Nest<Rabbit> {
         }
     }
 
+
+    // --- METODER ---
     @Override
     public void createAnimals(int adults) {
         if (adults < 2) return;

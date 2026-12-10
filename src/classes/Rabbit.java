@@ -11,7 +11,7 @@ public class Rabbit extends Animal {
 
     private Burrow burrow; // Den hule som kaninen er tilknyttet
 
-    // KONSTRUKTØR
+    // --- KONSTRUKTØR ---
     public Rabbit() {
         super(30, 5, 20);
         diet.add(Grass.class);

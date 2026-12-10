@@ -13,7 +13,7 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
     int growthProcess;
     int nutrition;
     
-
+    // --- KONSTRUKTØR ---
     public Berry(){
         this.fruitBearing = true;
         this.growSpeed = 5;
@@ -21,6 +21,7 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
         this.nutrition = 5;
     }
 
+    // --- ACT ---
     @Override
     public void act(World world) {
         if(!fruitBearing){
@@ -33,6 +34,7 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
         }
     }
     
+    // --- METODER ---
     @Override 
     public void getEaten(World world){
             this.fruitBearing = false;
