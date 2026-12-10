@@ -8,6 +8,8 @@ import java.util.Set;
 import itumulator.world.World;
 import itumulator.world.Location;
 
+//Vores hunter klasse, som tilføjer jagtevner til alle subklasser
+
 abstract class Hunter extends Animal {
 
     protected int huntingRadius; // Sigteafstand til prey

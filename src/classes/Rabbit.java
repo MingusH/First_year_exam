@@ -7,6 +7,8 @@ import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
 
+//Vores rabbit-klasse nedarver fra animal og spiser græs, som eneste energikilde
+
 public class Rabbit extends Animal {
 
     private Burrow burrow; // Den hule som kaninen er tilknyttet

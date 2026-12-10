@@ -6,6 +6,8 @@ import java.util.Random;
 import itumulator.world.World;
 import itumulator.world.Location;
 
+//Kaninernes hule
+
 public class Burrow extends Nest<Rabbit> {
     
     private ArrayList<Burrow> tunnel;

@@ -15,6 +15,9 @@ import itumulator.executable.DisplayInformation;
 import itumulator.world.World;
 import itumulator.executable.DynamicDisplayInformationProvider;
 
+
+//Animal: Er superklasse for alle dyr i world - hunter nedarver direkte fra denne klasse
+
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider, Edible {
     // Status for dyr
     protected Boolean isSleeping;
@@ -234,7 +237,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return maxEnergy;
     }
 
-    protected Location getLocation() {
+    public Location getLocation() {
         return l;
     }
 

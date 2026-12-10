@@ -53,7 +53,7 @@ public class Wolf extends Hunter {
         if (t >= 12) isSleeping = true; 
     }
 
-    public void createNewNest(World world){
+    private void createNewNest(World world){
         WolfNest nest = new WolfNest();
         leaderLocation = world.getLocation(pack.getLeader());
         Object nonBlocking = world.getNonBlocking(leaderLocation);

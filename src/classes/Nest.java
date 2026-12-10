@@ -12,6 +12,7 @@ import itumulator.world.Location;
 import java.util.Random;
 import java.awt.Color;
 
+//Vores abstrakte nest-klasse, som bruges af wolfnest og burrow => samler fællesmetoder
 
 public abstract class Nest<animalType extends Animal> implements NonBlocking, Actor, DynamicDisplayInformationProvider {
     protected ArrayList<animalType> animals;

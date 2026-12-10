@@ -92,7 +92,7 @@ public class Bear extends Hunter {
     }
 
 
-    private boolean getMood(){
+    public boolean getMood(){
         return this.inTheMood;
     }
 

@@ -8,6 +8,7 @@ import itumulator.world.World;
 import java.awt.Color;
 import java.util.ArrayList;
 
+//Klassen er vores carcass som ses efter die() er kaldt på et dyr
 
 public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor{
     private int size;

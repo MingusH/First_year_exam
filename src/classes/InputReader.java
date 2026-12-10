@@ -1,12 +1,10 @@
 package classes;
 
 
-import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.NonBlocking;
 import itumulator.world.World;
-import java.awt.Color;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.lang.reflect.Constructor;
@@ -60,7 +58,7 @@ public class InputReader {
 
                 try {
                     Class myClass = Class.forName(className); // finder klassen ud fra navnet (className)
-                    Constructor constructor; //Erklærer "constructor" til den offentlige konstruktør for myClass
+                    Constructor constructor; //sætter "constructor" til den offentlige konstruktør for myClass
                     if (object.equalsIgnoreCase("carcass")){
                         constructor = myClass.getConstructor(boolean.class); //Carcass har en konstruktør der tager size (int)
                     } else {

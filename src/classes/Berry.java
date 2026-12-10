@@ -7,6 +7,8 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
 
+//Klassen til at lave berries på map
+
 public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
     private Boolean fruitBearing;
     private int growSpeed;

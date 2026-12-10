@@ -2,6 +2,7 @@ package classes;
 
 import java.util.ArrayList;
 
+//Vores klasse til at lave en pack (for wolf)
 
 public class WolfPack {
     protected Wolf packLeader;

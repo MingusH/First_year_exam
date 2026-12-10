@@ -12,6 +12,7 @@ import java.util.Random;
 import java.util.Set;
 import java.awt.Color;
 
+//Klassen symboliserer vores græs i simulationen
 
 public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvider, Edible {
 

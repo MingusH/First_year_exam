@@ -2,6 +2,8 @@ package classes;
 
 import itumulator.world.World;
 
+//Vores klasse, som bruges til at instantiere en wolfnest
+
 public class WolfNest extends Nest<Wolf> {
     
     // --- KONSTRUKTØR ---
