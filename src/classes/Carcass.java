@@ -77,6 +77,9 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         isFungi = true;
     }
 
+    public boolean isFungi(){
+        return isFungi;
+    }
     
 
     @Override
@@ -97,7 +100,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
     @Override
     public DisplayInformation getInformation(){
         if (size >= 0 && size < 20) return new DisplayInformation(Color.RED, "carcass-small");
-        if (size < 0 && startSize > 20) return new DisplayInformation(Color.GRAY, "fungi");
+        if (size < 0 && startSize >= 20) return new DisplayInformation(Color.GRAY, "fungi");
         if (size < 0 && startSize < 20) return new DisplayInformation(Color.GRAY, "fungi-small");
         return new DisplayInformation(Color.RED, "carcass");
     }

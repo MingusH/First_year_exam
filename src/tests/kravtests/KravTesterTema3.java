@@ -123,6 +123,64 @@ public class KravTesterTema3 {
     }
 
 
+    // Krav: Når et ådsel har rådnet til en negativ størrelse, bliver det til en svamp.
+    @Test
+    void carcassBecomesFungiAfterReachingNegativeSize() {
+        // Stort og lille ådsel (giver hhv. "fungi" og "fungi-small"), både med og uden svamp fra start
+        Carcass[] carcasses = { new Carcass(40), new Carcass(10), new Carcass(40, true), new Carcass(20, true) };
+
+        for (Carcass carcass : carcasses) {
+            World world = new World(5);
+            Location l = new Location(2, 2);
+            world.setTile(l, carcass);
+
+            // Så længe størrelsen ikke er negativ, er det stadig et ådsel
+            int acts = 0;
+            while (carcass.getNutrition() >= 0 && acts < 1000) {
+                assertFalse(carcass.getInformation().getImageKey().startsWith("fungi"),
+                        "Ådslet blev til svamp før størrelsen var negativ (størrelse " + carcass.getNutrition() + ")");
+                world.setCurrentLocation(l);
+                carcass.act(world);
+                acts++;
+            }
+
+            assertTrue(carcass.getNutrition() < 0, "Ådslets størrelse blev aldrig negativ");
+            assertTrue(world.contains(carcass), "Ådslet forsvandt i stedet for at blive til svamp");
+            assertTrue(carcass.getInformation().getImageKey().startsWith("fungi"),
+                    "Ådslet blev ikke til svamp efter størrelsen blev negativ");
+        }
+    }
+
+
+    // Krav: En svamp på kortet kan sprede sig til andre ådsler i nærheden.
+    @Test
+    void fungiSpreadsToNearbyCarcasses() {
+        World world = new World(15);
+        Location sourceLocation = new Location(0, 0);
+        Location nearLocation = new Location(3, 3);   // afstand ~4.2 - inden for sporeDistance (10)
+        Location farLocation = new Location(14, 14);  // afstand ~19.8 - uden for sporeDistance
+
+        Carcass source = new Carcass(40, true);
+        Carcass near = new Carcass(40);
+        Carcass far = new Carcass(40);
+        world.setTile(sourceLocation, source);
+        world.setTile(nearLocation, near);
+        world.setTile(farLocation, far);
+
+        assertTrue(source.isFungi(), "Kilden har ikke svamp");
+        assertFalse(near.isFungi(), "Ådslet havde svamp før svampen havde spredt sig");
+        assertFalse(far.isFungi(), "Ådslet havde svamp før svampen havde spredt sig");
+
+        // Svampen spreder sig når tiden er 10
+        while (world.getCurrentTime() != 10) world.step();
+        world.setCurrentLocation(sourceLocation);
+        source.act(world);
+
+        assertTrue(near.isFungi(), "Svampen spredte sig ikke til et ådsel i nærheden");
+        assertFalse(far.isFungi(), "Svampen spredte sig til et ådsel uden for rækkevidde");
+    }
+
+
     // === Hjælpemetoder ===
 
     private World buildWorld(String path) {
