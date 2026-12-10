@@ -11,9 +11,9 @@ import itumulator.world.Location;
 import itumulator.world.World;
 
 public class Bear extends Hunter {
-    Location territory;
-    int territorySize;
-    boolean inTheMood;
+    private Location territory;
+    private int territorySize;
+    private boolean inTheMood;
     int moodLevel;
 
 
