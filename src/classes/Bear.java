@@ -182,7 +182,6 @@ public class Bear extends Hunter {
         if (isSleeping){
             imageKey = imageKey + "-sleeping";
         }
-        // add fungi when it comes
 
 
         return new DisplayInformation(Color.WHITE, imageKey);

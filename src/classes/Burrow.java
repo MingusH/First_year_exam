@@ -23,7 +23,7 @@ public class Burrow extends Nest<Rabbit> {
     @Override
     public void act(World world) {
         super.act(world);
-        // dig a new burrow when it's getting crowded (5 below max capacity)
+        //lav en ny, når tiden passer
         if (currentAnimals.size() >= maxSize - 5 && world.getCurrentTime() == 19) {
             Location randomLocation = world.getRandomLocation(true);
             if (randomLocation != null){
@@ -48,7 +48,6 @@ public class Burrow extends Nest<Rabbit> {
         }
     }
 
-
     protected  void connectTunnel(ArrayList<Burrow> tunnel) {
         this.tunnel = tunnel;
     }
@@ -57,6 +56,7 @@ public class Burrow extends Nest<Rabbit> {
         return tunnel;
     }
 
+    //Brug når der skal frigives kaniner
     @Override 
     protected ArrayList<Location> getReleasePoints(World world){
         ArrayList<Location> points = new ArrayList<>();

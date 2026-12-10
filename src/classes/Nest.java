@@ -71,6 +71,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
             return points;
     }
 
+    //frigiv dyr (om morgenen)
     protected void releaseAnimals(World world, ArrayList<Location> pointsOfRelease) {
         Random r = new Random();
         ArrayList<animalType> stillInside = new ArrayList<>();
@@ -107,6 +108,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         return currentAnimals;
     }
 
+    //Bruges til at formere dyr i nest
     protected void breedAnimal(){
         if (hasBred) return;
 
@@ -136,6 +138,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         return nest;
     }
 
+    //Tilføj dyr til nest
     protected void addAnimal(animalType animal){
         if (animals.size() < maxSize)
             animals.add(animal); 
