@@ -8,7 +8,7 @@ import java.util.Set;
 import itumulator.world.World;
 import itumulator.world.Location;
 
-public class Hunter extends Animal {
+abstract class Hunter extends Animal {
 
     int huntingRadius; // Sigteafstand til prey
     boolean isHunting;
