@@ -16,16 +16,19 @@ import java.awt.Color;
 
 public class WolfNest extends Nest<Wolf> {
     
+    // --- KONSTRUKTØR ---
     public WolfNest(){
         super(6, Wolf.class);
     }
 
+    // --- ACT ---
     @Override 
     public void act(World world){
         super.act(world);
 
     }
 
+    // --- METODER ---
     @Override 
     protected WolfNest newNest(){
         return new WolfNest();

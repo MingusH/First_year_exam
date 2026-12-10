@@ -14,6 +14,8 @@ public class Hunter extends Animal {
     boolean isHunting;
     protected Set<Class<? extends Animal>> threats; // Definere hvad der er en threat
 
+
+    // --- KONSTRUKTØR ---
     public Hunter(int maxEnergy, int energyLoss, int nutrition, int huntingRadius) {
         super(maxEnergy, energyLoss, nutrition);
         this.huntingRadius = huntingRadius; // Sætter huntingradius fra subklasse

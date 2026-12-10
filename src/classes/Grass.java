@@ -17,10 +17,12 @@ public class Grass implements NonBlocking, Actor, DynamicDisplayInformationProvi
 
     protected int nutrition;
 
+    // --- KONSTRUKTØR ---
     public Grass(){
         nutrition = 5; //Hvad får man ud af at spise græs?
     }
 
+    // --- ACT ---
     @Override
     public void act(World world) {
         grow(world);

@@ -21,6 +21,8 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
     protected Class<animalType> animalClass;
     protected Boolean hasBred;
 
+
+    // --- KONSTRUKTØR ---
     public Nest(int maxSize, Class<animalType> animalClass) {
         this.animals = new ArrayList<animalType>();
         this.currentAnimals = new ArrayList<animalType>();

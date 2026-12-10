@@ -8,10 +8,12 @@ public class WolfPack {
     ArrayList<Wolf> pack;
     WolfNest nest;
 
+    // --- KONSTRUKTØR ---
     public WolfPack(){
         pack = new ArrayList<>();
     }
 
+    // --- METODER ---
     public void addWolf(Wolf wolf){
         this.pack.add(wolf);
         if (packLeader == null) { // Første ulv der tilføjes bliver leder
