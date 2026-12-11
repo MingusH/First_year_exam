@@ -6,7 +6,7 @@ import java.util.Random;
 import itumulator.world.World;
 import itumulator.world.Location;
 
-//Kaninernes hule
+//Klassen bruges til at instantiere huler for kaninener. Den nedarver fra Nest, som giver grundlæggende opsætning.
 
 public class Burrow extends Nest<Rabbit> {
     
@@ -23,7 +23,6 @@ public class Burrow extends Nest<Rabbit> {
     @Override
     public void act(World world) {
         super.act(world);
-        //lav en ny, når tiden passer
         if (currentAnimals.size() >= maxSize - 5 && world.getCurrentTime() == 19) {
             Location randomLocation = world.getRandomLocation(true);
             if (randomLocation != null){
@@ -37,6 +36,8 @@ public class Burrow extends Nest<Rabbit> {
 
 
     // --- METODER ---
+
+    //Laver nye dyr (ved formering) i burrow
     @Override
     public void createAnimals(int adults) {
         if (adults < 2) return;
@@ -48,10 +49,12 @@ public class Burrow extends Nest<Rabbit> {
         }
     }
 
+    //Laver en "forbindelse" mellem to burrows. Kan bruges, så kaniner kan gå ud af nye huller, hvis den første er fyldt
     protected  void connectTunnel(ArrayList<Burrow> tunnel) {
         this.tunnel = tunnel;
     }
 
+    //Returnerer tunellen
     protected ArrayList<Burrow> getTunnel(){
         return tunnel;
     }
@@ -68,6 +71,7 @@ public class Burrow extends Nest<Rabbit> {
         return points;
     }
 
+    //Giver de kaniner som kan formere sig
     @Override
     protected ArrayList<Rabbit> getBreedingPool() {
         ArrayList<Rabbit> pool = new ArrayList<>();
@@ -77,6 +81,7 @@ public class Burrow extends Nest<Rabbit> {
         return pool;
     }
 
+    //Laver en ny burrow
     @Override 
     protected Burrow newNest(){
         return new Burrow();

@@ -14,6 +14,6 @@ public class Main {
 
         for (int i = 0; i < 200; i++) {
             p.simulate();
-        } // kører 200 runder, alts˚a kaldes 'act' 200 gange for alle placerede
+        } // kører 300 runder, alts˚a kaldes 'act' 200 gange for alle placerede
     }
 }
