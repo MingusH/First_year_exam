@@ -53,6 +53,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
             size--;
             if (world.getCurrentTime() == 10) spreadFungi(world);
         }
+        if (!isFungi && size <= 0) world.delete(this);
         if (size < startSize * -1) world.delete(this);
     }
 
@@ -109,8 +110,8 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
     @Override
     public DisplayInformation getInformation(){
         if (size >= 0 && size < 20) return new DisplayInformation(Color.RED, "carcass-small");
-        if (size < 0 && startSize >= 20) return new DisplayInformation(Color.GRAY, "fungi");
-        if (size < 0 && startSize < 20) return new DisplayInformation(Color.GRAY, "fungi-small");
+        if (size < 0 && startSize >= 20 && isFungi) return new DisplayInformation(Color.GRAY, "fungi");
+        if (size < 0 && startSize < 20 && isFungi) return new DisplayInformation(Color.GRAY, "fungi-small");
         return new DisplayInformation(Color.RED, "carcass");
     }
 }

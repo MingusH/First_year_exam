@@ -1,3 +1,8 @@
-15
-burrow 3
-rabbit 3-7
+20
+rabbit 30-40
+Burrow 15
+bear 2
+grass 30-50
+berry 5
+wolf 3
+carcass fungi 3-5
