@@ -5,7 +5,7 @@ import java.io.File;
 public class Main {
     
     public static void main(String[] args) {
-        File inputFile = new File("input/week-3/t2-3a.txt");
+        File inputFile = new File("input/week-2/tf2-1.txt");
         InputReader inputReader = new InputReader(inputFile);
         inputReader.build();
 
