@@ -10,6 +10,8 @@ import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
 
+/*Klassen bear bruges til at instantiere bjørne i programmet. Bear nedarver direkte fra hunter, som nedarver fra Animal. Ved instantiering skal der gives maxEnergy, energyLoss, nutrition og en huntingradius, som fortæller hvor langt den kan se på mappet.*/
+
 public class Bear extends Hunter {
     private Location territory;
     private int territorySize;
@@ -62,6 +64,8 @@ public class Bear extends Hunter {
     
 
     // --- Metoder ---
+
+    //moveAround er overridet for at prioritere bevægelse i teritoriet.
     @Override
     protected void moveAround(World world) {
         if(world.getDistance(l, territory) <= territorySize){
@@ -91,11 +95,12 @@ public class Bear extends Hunter {
         }
     }
 
-
+    //Fortæller hvorvidt bjørnen ønsker at formere sig
     public boolean getMood(){
         return this.inTheMood;
     }
 
+    //Opdaterer løbende counter, og sætter inthemood når over eller lig 40
     private void inTheMoodCounter(){ //Opdater bjørnens inTheMood variabel
         
         if(this.moodLevel < 40){
@@ -109,13 +114,14 @@ public class Bear extends Hunter {
     
     // --- MATING SYSTEM ---
 
+    //Bruges for at vilidere hvorvidt bjørne skal kæmpe mod hinanden eller formere sig, hvis værdierne er sandee
     private boolean lookForMate(World world){
-        List<Bear> allBears = new ArrayList<>(world.getAll(Bear.class, getAreaFromPointAndRadius(world, l, world.getSize()))); //Opretter en ArrayList med alle bjørne
+        List<Bear> allBears = new ArrayList<>(world.getAll(Bear.class, getAreaFromPointAndRadius(world, l, world.getSize())));
         
         double nearestMateDistance = Double.MAX_VALUE;
         Bear nearestMate = null;
         for(Bear currentMate : allBears){
-            if(currentMate.getMood() && nearestMateDistance > world.getDistance(currentMate.getLocation(),l) && currentMate != this){ //Finder den nærmeste bjørn som også er in the mood
+            if(currentMate.getMood() && nearestMateDistance > world.getDistance(currentMate.getLocation(),l) && currentMate != this){
                 nearestMateDistance = world.getDistance(currentMate.getLocation(),l);
                 nearestMate = currentMate;
             }
@@ -155,7 +161,7 @@ public class Bear extends Hunter {
 
 
     // --- JAGT SYSTEM ---
-    //Finder den nærmeste edible som er indenfor bjørnens territory
+    //Finder den nærmeste edible som er indenfor bjørnens territory (ud fra hunter metode / felter)
     private Location nearestEdibleInTerritory (World world, Location point, int radius){
         ArrayList<Edible> nearEdibles = new ArrayList<>(findNearEdibles(world, point, radius));
 
