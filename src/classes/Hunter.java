@@ -8,7 +8,10 @@ import java.util.Set;
 import itumulator.world.World;
 import itumulator.world.Location;
 
-//Vores hunter klasse, som tilføjer jagtevner til alle subklasser
+/* Klassen er en abstrakt klasse, som nedarver fra Animal. Klassen formål er at samle fællesfelter og metoder, som skal bruges af hunters - wolf og bear.
+
+For alle subklasser skal huntingRadius også gives.
+*/
 
 abstract class Hunter extends Animal {
 
@@ -20,7 +23,7 @@ abstract class Hunter extends Animal {
     // --- KONSTRUKTØR ---
     public Hunter(int maxEnergy, int energyLoss, int nutrition, int huntingRadius) {
         super(maxEnergy, energyLoss, nutrition);
-        this.huntingRadius = huntingRadius; // Sætter huntingradius fra subklasse
+        this.huntingRadius = huntingRadius;
         this.isHunting = false;
         this.threats = new HashSet<>();
     }
@@ -31,7 +34,7 @@ abstract class Hunter extends Animal {
      * ==================================
      */
 
-    // === GET AREA FROM POINT AND RADIUS ===
+    // === Få et givet areal fra et punkt og en radius ===
     protected ArrayList<Location> getAreaFromPointAndRadius(World world, Location point, int radius) {
         ArrayList<Location> area = new ArrayList<>();
         Location loc;
@@ -39,17 +42,17 @@ abstract class Hunter extends Animal {
         for (int i = 0; i < world.getSize(); i++) {
             for (int j = 0; j < world.getSize(); j++) {
 
-                loc = new Location(i, j); // Sætter koordinater ud fra world størrelse
-
+                loc = new Location(i, j); 
                 if (world.getDistance(loc, point) < radius) {
-                    area.add(loc); // tilføjer den givne lokation til area
+                    area.add(loc); 
                 }
             }
         }
         return area;
     }
 
-    // === FIND NÆRLIGGENDE "EDIBLE" objekter I AREA ===
+    // === FIND NÆRLIGGENDE "EDIBLE" objekter I AREA === 
+    //Metoden skal blot kræve world, aktuel point, og en radius (som udgangspunkt hunting radius.)
     protected ArrayList<Edible> findNearEdibles(World world, Location point, int radius) {
         return new ArrayList<Edible>(world.getAll(Edible.class, getAreaFromPointAndRadius(world, point, radius)));
     }
@@ -59,32 +62,25 @@ abstract class Hunter extends Animal {
 
         isHunting = true;
 
-        // Min midlertidige liste for edibles i nærheden.
         ArrayList<Edible> nearEdibles = new ArrayList<>();
 
-        // Gennemløb af area for edibles
         for (Edible food : findNearEdibles(world, l, huntingRadius)) {
 
-            // Tjekker også lige:
-            // - at huntern selv ikke indgår i listen
-            // - At inDiet er sandt
-            // - At den kan spises (ud fra klassernes opsætning)
             if (food != this && isInDiet(food) && food.canBeEaten()) {
                 nearEdibles.add(food);
             }
         }
 
-        if (nearEdibles.size() == 0) {// hvis listen er tom (ingen dyr)
+        if (nearEdibles.size() == 0) {
             isHunting = false;
-
             return;
         }
 
-        Edible nearestEdible = nearEdibles.get(0); // midlertidig variabel med nuværnede tætteste lokation
+        Edible nearestEdible = nearEdibles.get(0);
 
         double shortestDistance = world.getDistance(world.getLocation(nearestEdible), l);
 
-        for (Edible edible : nearEdibles) { // Gennemløber listen
+        for (Edible edible : nearEdibles) {
 
             if (world.getDistance(world.getLocation(edible), l) < shortestDistance) {
                 shortestDistance = world.getDistance(world.getLocation(edible), l);
@@ -112,24 +108,23 @@ abstract class Hunter extends Animal {
     }
 
     //Fight metode - retunerer boolean om hvorvidt hunter døde
+    //Metoden bruges f.eks. når to ulve fra forskellige flokke mødes.
+    //Metoden trækker energiniveauer fra hinanden og vurderer hvilket objekt skal slettes
     protected boolean fight(World world) {
         //
         for (Location location : world.getSurroundingTiles(l)) {
             Object tile = world.getTile(location);
 
-            //Bruger ovenstående isThreat til at vurdere ud fra set
             if (!(tile instanceof Animal opponent) || !isThreat(opponent)) {
                 continue; // hvis objektet på den givne tile ikke er et animal eller en threat, så går vi videre til næste lokation.
             }
 
-            //Midlertidige variabler for energi
             int myEnergyBefore = energy;
             int opponentEnergyBefore = opponent.getEnergy();
 
-            //Opretter random for at afgøre fights med samme energi
             Random random = new Random();
-            //Tjekker energi for begge
 
+            //Tjekker energi for begge
             if (myEnergyBefore == opponentEnergyBefore){
                 if (random.nextBoolean()){ // 50/50 om hvilken der dør
                     die(world);
@@ -139,11 +134,10 @@ abstract class Hunter extends Animal {
                     return false;
                 }
             }
-            //Trækker energi niveauer fra hinanden:
+
             energy = energy - opponentEnergyBefore;
             opponent.energy = opponent.energy - myEnergyBefore;
 
-            //Tjekker energiresultat og handler derefter
             if (energy <= 0) {
                 die(world);
                 if (opponent.energy <= 0) opponent.die(world);

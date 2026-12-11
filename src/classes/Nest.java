@@ -12,7 +12,8 @@ import itumulator.world.Location;
 import java.util.Random;
 import java.awt.Color;
 
-//Vores abstrakte nest-klasse, som bruges af wolfnest og burrow => samler fællesmetoder
+//Vores abstrakte nest-klasse bruges ved instantiering af et Nest sub-klasse-objekt.
+//Klassen samler basale felter og metoder, som bruges for både burrow og WolfNest.
 
 public abstract class Nest<animalType extends Animal> implements NonBlocking, Actor, DynamicDisplayInformationProvider {
     protected ArrayList<animalType> animals;
@@ -44,6 +45,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         }
     }
 
+    //Tjekker omkringliggende lokationer for animals og tilføjer dem til currentAnimals
     protected void checkForAnimal(World world) {
         Set<Location> set = world.getSurroundingTiles(world.getLocation(this));
         Object onTop = world.getTile(getLocation(world));
@@ -65,6 +67,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         }
     }
 
+    //Finder steder, hvor dyr kan sættes fri - kan kaldes i act når dyr skal ud om morgenen
     protected ArrayList<Location> getReleasePoints(World world){
             ArrayList<Location> points = new ArrayList<>();
             points.add(getLocation(world));
@@ -90,7 +93,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         currentAnimals.addAll(stillInside);
     }
 
-    
+    //Finder en tom tile i området
     protected Location findFreeTile(World world, ArrayList<Location> points, Random r) {
         for (int radius = 1; radius <= 3; radius++) {
             ArrayList<Location> free = new ArrayList<>();
@@ -104,6 +107,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         return null;
     }
 
+    //Returnerer animals i nest
     protected ArrayList<animalType> getBreedingPool(){
         return currentAnimals;
     }
@@ -119,8 +123,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
             }
         }
 
-        createAnimals(adults);
-
+    createAnimals(adults);
         hasBred = true;
     }
 
@@ -148,6 +151,7 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         animals.remove(animal);
     }
 
+    //Tjekekr om Nest har nået sit max
     protected Boolean isFull(){
         return animals.size() >= maxSize;
     }
@@ -156,10 +160,12 @@ public abstract class Nest<animalType extends Animal> implements NonBlocking, Ac
         return currentAnimals.size() >= maxSize;
     }
 
+    //returnerer en liste med animals i nest
     public ArrayList<animalType> getCurrentAnimals() {
         return currentAnimals;
     }
 
+    //Returnerer objektets lokation
     protected Location getLocation(World world) {
         return world.getLocation(this);
     }

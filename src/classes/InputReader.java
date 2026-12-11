@@ -11,6 +11,12 @@ import java.lang.reflect.Constructor;
 import java.util.Random;
 import java.util.Scanner;
 
+/*
+    Klassen bruges til at instantiere inputReader. Den bruges når main køres, og aflæser den ønskede fil.
+    Klassen tager højde for klasser og indsættelse af objekter i world. 
+    InputReader opsætter Program med størrelse og delay, som kan ændres efter ønske.
+    Klassen har metoden build() som netop bygger verden ud fra linje-oplysninger i fil.
+*/
 
 public class InputReader {
 

@@ -7,7 +7,7 @@ import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
 
-//Vores rabbit-klasse nedarver fra animal og spiser græs, som eneste energikilde
+//Klassen bruges ved instantiering af Rabbit. Nedarver fra animal og spiser græs, som eneste energikilde
 
 public class Rabbit extends Animal {
 
