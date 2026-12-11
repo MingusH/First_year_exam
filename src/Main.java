@@ -5,14 +5,14 @@ import java.io.File;
 public class Main {
     
     public static void main(String[] args) {
-        File inputFile = new File("input/week-2/tf1-1.txt");
+        File inputFile = new File("input/week-3/t2-3a.txt");
         InputReader inputReader = new InputReader(inputFile);
         inputReader.build();
 
         Program p = inputReader.getProgram();
         p.show();
 
-        for (int i = 0; i < 300; i++) {
+        for (int i = 0; i < 200; i++) {
             p.simulate();
         } // kører 300 runder, alts˚a kaldes 'act' 200 gange for alle placerede
     }
