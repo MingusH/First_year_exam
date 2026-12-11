@@ -1,5 +1,7 @@
-15
-burrow 1
-rabbit 5
-bear 1 (2, 3)
-
+20
+wolf 4
+wolf 3
+rabbit 20
+grass 40
+burrow 20
+bear 1 (3,4)
