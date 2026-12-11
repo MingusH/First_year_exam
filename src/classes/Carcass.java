@@ -8,7 +8,7 @@ import itumulator.world.World;
 import java.awt.Color;
 import java.util.ArrayList;
 
-//Klassen er vores carcass som ses efter die() er kaldt på et dyr
+/* Klassen bruges til instantiering af nye Carcasses, hvilket f.eks. sker når et dyr dør / bliver dræbt. Det implementerer edible, idet dyr fra hunter skal kunne spise et carcass */
 
 public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor{
     private int size;
@@ -58,6 +58,8 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
     }
 
     // --- METODER ---
+
+    //Bruges til at sprede fungi i carcass
     private void spreadFungi(World world){
         ArrayList<Carcass> carcasses = new ArrayList<>(getAllCarcass(world));
         for (Carcass carcass: carcasses){
@@ -67,6 +69,7 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         }
     }
 
+    //Returnerer alle carcass i world
     private ArrayList<Carcass> getAllCarcass(World world){
         int size = world.getSize();
         ArrayList<Carcass> carcasses = new ArrayList<>();
@@ -92,11 +95,13 @@ public class Carcass implements Edible, DynamicDisplayInformationProvider, Actor
         return true;
     }
 
+    //Nutrition bliver sat alt efter dyret som døde
     @Override
     public int getNutrition(){
         return size;
     }
 
+    //Objektet slettes blot når det spises
     @Override
     public void getEaten(World world){
         world.delete(this);

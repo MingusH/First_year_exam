@@ -7,7 +7,8 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
 
-//Klassen til at lave berries på map
+/*Klassen til at lave berries på map. Berries bruger fruitBearing, til dels at ændre
+dets display-info, men også fortælle hvorvidt den kan spises*/
 
 public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
     private Boolean fruitBearing;
@@ -37,16 +38,20 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Edible {
     }
     
     // --- METODER ---
+
+    //Hvordan håndteres eat på dette objekt
     @Override 
     public void getEaten(World world){
             this.fruitBearing = false;
     }
 
+    //Fortæller at den kun kan spises, hvis der er bær på
     @Override
     public boolean canBeEaten(){
         return this.fruitBearing;
     }
 
+    //Sætter nutrition
     @Override
     public int getNutrition() {
         return this.nutrition;

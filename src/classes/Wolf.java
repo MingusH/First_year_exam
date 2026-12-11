@@ -10,6 +10,11 @@ import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
 
+/*
+    Klassen bruges ved instantiering af objekt af typen Wolf. Wolf nedarver direkte fra hunter
+    Wolf er automatisk en del af en pack ved oprettelse.
+*/
+
 public class Wolf extends Hunter {
     protected WolfPack pack;
     private Location leaderLocation;
@@ -19,7 +24,7 @@ public class Wolf extends Hunter {
     public Wolf() {
         super(100, 10, 40, 6);
         this.maxDistanceFromLeader = 2.5;
-        this.diet.add(Carcass.class); //Tilføjer rabbit til diet
+        this.diet.add(Carcass.class);
         this.diet.add(Rabbit.class);
         this.threats.add(Wolf.class);
     }
@@ -30,7 +35,6 @@ public class Wolf extends Hunter {
         super.act(world);
         int t = world.getCurrentTime();
 
-        // Stopper act hvis dyret er fjernet eller dødt
         if (energy <= 0 || isRemoved) return;
 
         if (t <= 10) {
@@ -38,7 +42,7 @@ public class Wolf extends Hunter {
             isSleeping = false;
             super.hunt(world);
             eat(world);
-            if(fight(world)) return; //Hvis "this" døde i kamp - stop act
+            if(fight(world)) return;
             
             if (isHunting == false && t <= 7) moveAround(world);
 
@@ -53,6 +57,7 @@ public class Wolf extends Hunter {
         if (t >= 12) isSleeping = true; 
     }
 
+    //Laver en nest
     private void createNewNest(World world){
         WolfNest nest = new WolfNest();
         leaderLocation = world.getLocation(pack.getLeader());
@@ -65,10 +70,12 @@ public class Wolf extends Hunter {
         pack.setNest(nest);
     }
 
+    //Returnerer objektets pack
     public WolfPack getPack() {
     return pack;
     }
 
+    //Override af moveAround, så wolf peger mod leader-location - sikre, at den ikke vandre tilfældigt langt væk
     @Override
     public void moveAround(World world) {
         if (pack.getLeader() == this) { // Hvis denne ulv er packLeader
@@ -110,6 +117,7 @@ public class Wolf extends Hunter {
         }
     }
 
+    //Override af die, så objektet også fjernes fra pack
     @Override
     public void die(World world) {
         if (pack.getNest() != null) pack.getNest().removeAnimal(this);
@@ -135,6 +143,7 @@ public class Wolf extends Hunter {
         return new DisplayInformation(Color.WHITE, imageKey);
     }
 
+    //bruges til at definere, om en given ulf er en threat - ved fight-metode i hunter
     @Override
     protected boolean isThreat(Animal animal){
         //Tjekker om Wolf er en del af samme pack
