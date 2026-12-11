@@ -16,38 +16,38 @@ import itumulator.world.World;
 import itumulator.executable.DynamicDisplayInformationProvider;
 
 
-//Animal: Er superklasse for alle dyr i world - hunter nedarver direkte fra denne klasse
+//Animal: Er superklasse for alle dyr i world - hunter nedarver direkte fra denne klasse. Ved implementering af nye dyr extends direkte fra Animal
 
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider, Edible {
-    // Status for dyr
     protected Boolean isSleeping;
 
-    // Atributter for dyr
-    protected int age; // Alder for dyr
-    protected Location l; // Dyret lokation (opdateres ved act)
+    // Fælles-atributter for alle dyr
+    protected int age; 
+    protected Location l;
 
-    protected int energy; // Aktuelle energi
-    protected int maxEnergy; // Maksimal energi
-    protected int energyLoss; // Energi mistet ved age()
-    protected int nutrition; // Mængde af næring som et andet dyr indtager når spist - defineres i dyrets
-                             // egen class
+    protected int energy;
+    protected int maxEnergy;
+    protected int energyLoss;
+    protected int nutrition; 
 
-    protected boolean isRemoved; // er dyret fjernet fra map? f.eks. når animal-objektet er i en hule.
-    protected Set<Class<? extends Edible>> diet; // Definere hvad som et dyr kan spise
+    protected boolean isRemoved; //Bruges når animal skal fjernes fra map, men ikke fra den overordnede world.
+
+    protected Set<Class<? extends Edible>> diet; //Definerer hvad den givne type definerer som bytte/spiselige objekter
+
     protected Boolean isAdult;
 
-    // Animal konstruktør
+    // Animal konstruktør - Alle subklasser skal give maxEnergy, energyLoss og nutrition
     public Animal(int maxEnergy, int energyLoss, int nutrition) {
-        this.age = 0; // Alle dyr har en alder på 0 ved instanstiering
+        this.age = 0;
 
         this.isSleeping = false;
-        this.isRemoved = true; // Som udgangspunkt ikke på world ved instansering - kræver lokation på map
-        this.diet = new HashSet<>(); // Diet initialiseres til ny instans her for læsbarhed.
+        this.isRemoved = true;
+        this.diet = new HashSet<>();
 
         this.maxEnergy = maxEnergy;
-        this.energy = maxEnergy; // Sætter automatisk energy på baggrund af maxEnergy
+        this.energy = maxEnergy;
         this.nutrition = nutrition;
-        this.energyLoss = energyLoss; // ved age()
+        this.energyLoss = energyLoss;
     }
 
     /*
@@ -56,18 +56,16 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
      * ==================================
      */
 
+    //Superklassens act bliver kaldt for alle subklasser, men subklasser vil ofte override og implementere klassespecifikke handlinger.
     public void act(World world) {
 
-        // Kalder age for hvert act
         age();
 
-        // Tjekker om dyret har mistet al energi - og derved dør
         if (energy <= 0) {
             die(world);
             return;
         }
 
-        // Opdaterer lokationen for dyret ved hvert act
         try {
             l = world.getLocation(this);
             isRemoved = false;
@@ -82,12 +80,12 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
      * ==================================
      */
 
-    // Age-metode, som eksekveres for hvert act-kald
+    // Age-metode, som øger alderen og sørger for at energien falder (Samt max-energy)
     public void age() {
         age++;
         energy--;
         if (age % 20 == 0) { // pr. døgn
-            maxEnergy = maxEnergy - energyLoss; // skal måske ændres?
+            maxEnergy = maxEnergy - energyLoss;
             energy = energy - energyLoss;
         }
         if (age > 20){
@@ -95,7 +93,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // Die-metode, som sletter dyr fra verden
+    // Die-metode, som sletter dyr fra verden (og fjerner fra.map). Lokationen bliver erstattet med et Carcass, som bruger nutrition til størrelse/varighed
     public void die(World world) {
         try {
             l = world.getLocation(this);
@@ -108,12 +106,12 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         if (!isRemoved) world.setTile(l, new Carcass(nutrition));
     }
 
-    // EAT METODE for alle dyr
+    // Fælles eat-metode, som bruges af alle Animals. Metoden tager selv højde for lokation, objekt i edible og fører efter tjekket videre til den private eat-metode.
     protected void eat(World world) {
         Location currentLocation = world.getLocation(this); //Finder aktuel lokation
         Object nonBlockingObject = world.getNonBlocking(currentLocation); //Ser om der er nonblocking element på lokation
         if (nonBlockingObject instanceof Edible edible) { //Tjekker om nonblocking implementerer edible
-            eat(edible, world); //Hvis ja, så spises den
+            eat(edible, world);
         }
 
         for (Location tile : world.getSurroundingTiles(currentLocation)) {
@@ -128,6 +126,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         
     }
 
+    /* Privat eat-metode, som er 2. led i eat-funktionen. Den tjekker om det givne objekt er en del af diet, samt om det kan spises (automatisk tjek for alle dyr).
+
+    Den bruger her nutritionValue, som bestemmer hvor meget energi der skaffes.
+    */
     private void eat(Edible food, World world) {
         
         if (!isInDiet(food) || !food.canBeEaten()) {
@@ -139,12 +141,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         gainNutrition(nutritionValue);
     }
 
+    //Returnerer boolean om hvorvidt noget er i diet
     protected boolean isInDiet(Edible food){
-        // Midlertidig sandhedsværdi for hvorvidt vores food er i diet (for vores dyr)
             boolean inDiet = false;
-            //gennemløber diet
             for (Class<? extends Edible> type : diet) {
-                //Tjekker om den aktuelle food er i diet
                 if (type.isInstance(food)) {
                     inDiet = true;
                     break;
@@ -165,7 +165,6 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // === Edible methods ===
 
     // Bliver spist og fjerner dyret fra verdenen
     @Override
@@ -173,26 +172,27 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         die(world);
     }
 
+    //Fortæller hvorvidt objektet kan spises - kan overrides i subklasser ved ændring
     @Override
     public boolean canBeEaten() {
         return true;
     }
 
+    //Peger på klassens felt - bruges til at fortælle hvor meget energi dyret udgiver
     @Override
     public int getNutrition() {
         return this.nutrition;
     }
 
+    //Bruges til at sætte display-information - kan implementeres direkte i act afhængigt af tidspunkt for søvn.
     public boolean getSleep(){
         return isSleeping;
     }
 
-        // === Action methods ===
 
-    // Gør det muligt for dyr at rykke til specifikt felt
+    // Gør det muligt for dyr at rykke til specifikt felt, givet ud fra en lokation
     protected void moveTo(World world, Location to) {
 
-        // Finder tiles
         ArrayList<Location> neighbours = new ArrayList<>(world.getEmptySurroundingTiles(l));
 
         // Finder korteste vej fra lokation til ønsket lokation "to"
@@ -212,35 +212,41 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
-    // Ryk til en tilfældig tom plads omkring nuværend elokation
+    // Ryk til en tilfældig tom plads omkring nuværende lokation (kan bruges som standard for dyr der ikke jager / eller bevæger sig mod en Nest)
     protected void moveAround(World world) {
         Set<Location> neighbours = world.getEmptySurroundingTiles();
         List<Location> list = new ArrayList<>(neighbours);
         Random random = new Random();
 
         if (list.size() > 0) {
-            l = list.get(random.nextInt(list.size())); // Vælger et tilfældigt tomt felt omkring kaninen
+            l = list.get(random.nextInt(list.size()));
             world.move(this, l);
         }
     }
 
     // Getters for animals:
+
+    //Retunerer alder
     public int getAge() {
         return age;
     }
 
+    //Returnerer energy
     public int getEnergy() {
         return energy;
     }
 
+    //Returnerer maxEnergy
     public int getMaxEnergy() {
         return maxEnergy;
     }
 
+    //Returnerer aktuel lokation - skal dog bruges varsomt - i tilfælde kan det give bedre mening at kalde world.getLocation for objektet (lokation opdateres kun hvert act)
     public Location getLocation() {
         return l;
     }
 
+    //Returnerer sandhedsværdi om hvorvidt objektet er "Adult"
     public Boolean isAdult(){
         return age > 20;
     }
