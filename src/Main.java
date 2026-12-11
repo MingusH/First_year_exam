@@ -12,8 +12,8 @@ public class Main {
         Program p = inputReader.getProgram();
         p.show();
 
-        for (int i = 0; i < 700; i++) {
+        for (int i = 0; i < 300; i++) {
             p.simulate();
-        } // kører 200 runder, alts˚a kaldes 'act' 200 gange for alle placerede
+        } // kører 300 runder, alts˚a kaldes 'act' 200 gange for alle placerede
     }
 }
